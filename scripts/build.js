@@ -4,11 +4,12 @@
 //   npm install      (once: the build-only tools postject and rcedit)
 //   npm run build
 //
-// 1. Checks keybinds/TabletDeck-StarCitizen.xml is up to date with the layouts.
+// 1. Checks keybinds/TabletDeck-StarCitizen.xml is up to date with the layouts, and
+//    telemetry-schema.js with the .proto files.
 // 2. Makes the app icon from public/icon-512.png.
 // 3. Compiles the app window (native/launcher.cs -> TabletDeck.exe), the key sender and the
 //    voice listener, with version info.
-// 4. Packs server.js, qr.js, public/, layouts/ and keybinds/ into TabletDeckServer.exe, a
+// 4. Packs server.js, qr.js, telemetry.js, public/, layouts/ and keybinds/ into TabletDeckServer.exe, a
 //    Node single executable application made from the node.exe running this script, and
 //    writes THIRD-PARTY-NOTICES.txt with that Node.js's licence.
 // 5. Signs the .exe files, if SIGN_CMD is set (see below).
@@ -72,6 +73,7 @@ async function buildApp() {
 
   step("Checking the keybind profile");
   run(process.execPath, [path.join(ROOT, "tools", "make-profile.js"), "--check"]);
+  run(process.execPath, [path.join(ROOT, "tools", "make-telemetry-schema.js"), "--check"]);
 
   step("Making the icon");
   // The deck's 512 px icon scaled to the sizes Windows uses, stored as PNGs in an .ico.
@@ -140,13 +142,22 @@ async function buildApp() {
 
   step("Packing TabletDeckServer.exe");
   // A single executable runs one script and can only require Node's built-in modules, so
-  // qr.js is inlined where server.js requires it.
-  const qrRequire = 'const qr = require("./qr");';
-  const server = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
-  if (!server.includes(qrRequire)) throw new Error(`server.js no longer contains ${qrRequire}; update scripts/build.js.`);
-  const qrSource = fs.readFileSync(path.join(ROOT, "qr.js"), "utf8");
-  const bundle = server.replace(qrRequire, () =>
-    `const qr = (() => { const module = { exports: {} };\n${qrSource}\nreturn module.exports; })();`);
+  // the local modules (qr.js, telemetry.js and the telemetry-schema.js it uses) are inlined
+  // where they're required, each once.
+  const inlined = new Set();
+  function inline(file) {
+    const source = fs.readFileSync(path.join(ROOT, file), "utf8");
+    // Only top-level `const x = require("./y");` lines, not examples in comments.
+    return source.replace(/^(const \w+ = )require\("\.\/([\w-]+)"\);$/gm, (_, decl, name) => {
+      if (inlined.has(name)) throw new Error(`${name}.js is required twice; scripts/build.js inlines each module once.`);
+      inlined.add(name);
+      return `${decl}(() => { const module = { exports: {} };\n${inline(`${name}.js`)}\nreturn module.exports; })();`;
+    });
+  }
+  const bundle = inline("server.js");
+  for (const name of ["qr", "telemetry", "telemetry-schema"]) {
+    if (!inlined.has(name)) throw new Error(`${name}.js wasn't inlined; update scripts/build.js.`);
+  }
   fs.writeFileSync(path.join(BUILD, "bundle.js"), bundle);
 
   // Files server.js reads with readBundled(), under their repo paths.
@@ -202,6 +213,9 @@ async function buildApp() {
     throw new Error(`Node.js's LICENSE file isn't next to ${process.execPath}. Set NODE_LICENSE to its path ` +
       "(it's in the Node.js zip from nodejs.org).");
   }
+  // The telemetry schema in TabletDeckServer.exe comes from the Star Citizen SDK, whose
+  // licence and notice also go with every copy.
+  const sdk = (file) => fs.readFileSync(path.join(ROOT, "vendor", "sc-telemetry", file), "utf8");
   fs.writeFileSync(path.join(APP, "THIRD-PARTY-NOTICES.txt"), [
     "Tablet Deck includes the third-party software below. Tablet Deck itself is",
     "MIT licensed (LICENSE.txt). See THIRD-PARTY-NOTICES.md in the source for details.",
@@ -209,6 +223,15 @@ async function buildApp() {
     `== Node.js ${process.version}, in TabletDeckServer.exe (https://nodejs.org)`,
     "",
     fs.readFileSync(nodeLicense, "utf8"),
+    "",
+    "== Star Citizen SDK telemetry schema (sc.game.telemetry.v1), in TabletDeckServer.exe",
+    "",
+    "Tablet Deck's telemetry decoder tables (telemetry-schema.js) are generated from the",
+    "SDK's unmodified .proto files. Source: https://github.com/cig-oss/starcitizen-sdk",
+    "",
+    sdk("NOTICE.txt"),
+    "",
+    sdk("LICENSE.txt"),
   ].join("\n").replace(/\r?\n/g, "\r\n"));
 
   step(SIGN_CMD ? "Signing" : "Signing skipped (SIGN_CMD not set)");

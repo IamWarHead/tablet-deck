@@ -14,6 +14,7 @@ const os = require("os");
 const crypto = require("crypto");
 const { spawn, spawnSync, execFile, execFileSync } = require("child_process");
 const qr = require("./qr");
+const telemetry = require("./telemetry");
 
 // node:sea is missing before Node 20; that's never the installed app.
 const sea = (() => { try { return require("node:sea"); } catch { return null; } })();
@@ -103,6 +104,9 @@ function loadConfig() {
   if (config.voice === undefined) { config.voice = true; changed = true; }
   if (!config.voiceLanguage) { config.voiceLanguage = "en-US"; changed = true; }
   if (!config.voiceConfidence) { config.voiceConfidence = 0.6; changed = true; }
+  // Live game data: off until the player pastes the game's Game Telemetry Passphrase here.
+  if (config.telemetryPassphrase === undefined) { config.telemetryPassphrase = ""; changed = true; }
+  if (!config.telemetryPort) { config.telemetryPort = 2942; changed = true; }
   // The installed app window checks GitHub for new versions unless this is false.
   if (INSTALLED && config.autoUpdate === undefined) { config.autoUpdate = true; changed = true; }
   // Websites a tablet may open on this PC ("Open on PC" in its sliders sheet).
@@ -145,6 +149,10 @@ const SETTINGS = {
   pttKeyName: (v) => (/^[\w +-]{1,30}$/.test(v) ? v : undefined),
   pttMode: (v) => (v === "hold" || v === "toggle" ? v : undefined),
   pttSound: onOff,
+  // The game's rule: up to 128 printable ASCII characters, no space at either end. Empty turns
+  // live game data off.
+  telemetryPassphrase: (v) => (v === "" || /^[\x21-\x7e]([\x20-\x7e]{0,126}[\x21-\x7e])?$/.test(v) ? v : undefined),
+  telemetryPort: wholeNumber(1024, 65535),
   // The address tablets should use (the QR code), when the automatic choice is wrong;
   // empty for automatic.
   host: (v) => (v === "" || /^(\d{1,3}\.){3}\d{1,3}$/.test(v) || /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/i.test(v) ? v : undefined),
@@ -161,13 +169,15 @@ const SETTINGS = {
 
 // --set name=value ...: save settings to config.json and exit without starting. The app
 // window uses this while the server is stopped, e.g. to change a port that's taken.
+// Settings whose value is never printed.
+const SECRET = new Set(["telemetryPassphrase"]);
 const setArg = process.argv.indexOf("--set");
 if (setArg > -1) {
   let ok = true;
   for (const pair of process.argv.slice(setArg + 1)) {
     const [name, ...rest] = pair.split("=");
     const value = SETTINGS[name] ? SETTINGS[name](rest.join("=")) : undefined;
-    if (value === undefined) { console.error(`"${pair}" isn't a valid setting.`); ok = false; continue; }
+    if (value === undefined) { console.error(`"${SECRET.has(name) ? `${name}=...` : pair}" isn't a valid setting.`); ok = false; continue; }
     saveSetting(name, value);
   }
   process.exit(ok ? 0 : 1);
@@ -437,6 +447,80 @@ function applyState(btn) {
   const on = typeof s.set === "boolean" ? s.set : !buttonStates.get(s.group);
   if (on) buttonStates.set(s.group, true); else buttonStates.delete(s.group);
   for (const c of tablets) c.send({ t: "state", group: s.group, on });
+}
+
+// ---------- live game data (Star Citizen's telemetry service) ----------
+
+// Display only: frames light buttons and fill readouts on the tablets, and never press
+// anything. The game's service stays on 127.0.0.1; the passphrase stays in config.json.
+const TELEMETRY_TEXT = {
+  off: "off",
+  connecting: "connecting to Star Citizen...",
+  "no-game": "waiting for Star Citizen (not running, or Game Telemetry is off in Options > Comms, FOIP, VR & Head Tracking)",
+  "no-passphrase": "Star Citizen has no telemetry passphrase yet: turn on Game Telemetry in Options > Comms, FOIP, VR & Head Tracking",
+  auth: "wrong passphrase: copy Game Telemetry Passphrase again from Star Citizen's Comms settings",
+  busy: "Star Citizen refused too many wrong passphrases; trying again",
+  error: "couldn't read the game's data; trying again",
+  live: "connected",
+};
+let telemetryClient = null;
+let telemetryState = "off";
+let telemetryValues = {}; // the latest frame, flattened: field path -> value
+
+function startTelemetry() {
+  if (telemetryClient) { telemetryClient.removeAllListeners(); telemetryClient.stop(); telemetryClient = null; }
+  if (!config.telemetryPassphrase) { onTelemetryStatus("off"); return; }
+  telemetryClient = new telemetry.TelemetryClient({ port: config.telemetryPort, passphrase: config.telemetryPassphrase });
+  telemetryClient.on("status", onTelemetryStatus);
+  telemetryClient.on("frame", onTelemetryFrame);
+  telemetryClient.start();
+}
+
+function onTelemetryStatus(state, detail) {
+  if (state === telemetryState && state !== "error") return;
+  const wasLive = telemetryState === "live";
+  telemetryState = state;
+  console.log(`Live game data: ${TELEMETRY_TEXT[state] || state}${state === "error" && detail ? ` (${detail})` : ""}`);
+  ui({ t: "telemetry", state });
+  for (const c of tablets) c.send({ t: "telemetry", state });
+  if (wasLive && state !== "live") { telemetryValues = {}; sendTelemetryValues(); }
+}
+
+function onTelemetryFrame(frame) {
+  telemetryValues = telemetry.flatten(frame);
+  for (const e of frame.events?.events || []) for (const c of tablets) c.send({ t: "ev", type: e.type });
+}
+
+// Each tablet gets only the fields its layout shows ("field" on an element), and only when
+// they change, about 10 times a second. A field the game stopped sending goes as null.
+const sameValue = (a, b) => a === b || (typeof a === "object" && a !== null && JSON.stringify(a) === JSON.stringify(b));
+function sendTelemetryValues() {
+  for (const c of tablets) {
+    if (!c.fields.size) continue;
+    const changed = {};
+    let any = false;
+    for (const f of c.fields) {
+      const v = telemetryValues[f] ?? null;
+      if (f in c.sent && sameValue(v, c.sent[f])) continue;
+      c.sent[f] = v;
+      changed[f] = v;
+      any = true;
+    }
+    if (any) c.send({ t: "tm", v: changed });
+  }
+}
+setInterval(sendTelemetryValues, 100).unref();
+
+// The telemetry fields a layout's elements show.
+function layoutFields(layout) {
+  const fields = new Set();
+  (function walk(node) {
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (!node || typeof node !== "object") return;
+    if (typeof node.field === "string") fields.add(node.field);
+    for (const v of Object.values(node)) if (v && typeof v === "object") walk(v);
+  })(layout);
+  return fields;
 }
 
 // Presses a button's keys for `ms`, then releases them, unless the game isn't in front.
@@ -857,8 +941,8 @@ server.on("upgrade", (req, socket) => {
   if (pairing !== "ok") {
     socket.end("HTTP/1.1 403 Forbidden\r\n\r\n"); return;
   }
-  let buttons;
-  try { ({ buttons } = loadLayout(url.searchParams.get("device"), url.searchParams.get("layout"))); } catch (err) {
+  let buttons, layout;
+  try { ({ buttons, layout } = loadLayout(url.searchParams.get("device"), url.searchParams.get("layout"))); } catch (err) {
     console.error("Layout error:", err.message); socket.end("HTTP/1.1 500 Layout Error\r\n\r\n"); return;
   }
   wsAccept(req, socket);
@@ -867,9 +951,12 @@ server.on("upgrade", (req, socket) => {
   console.log(`Tablet connected: ${who}`);
   emit({ t: "client", on: true, device });
   ui({ t: "clients", count: ++connectedTablets });
-  const client = { send: (obj) => { if (!socket.destroyed) wsSend(socket, JSON.stringify(obj)); } };
+  const client = {
+    send: (obj) => { if (!socket.destroyed) wsSend(socket, JSON.stringify(obj)); },
+    fields: layoutFields(layout), sent: {}, // live game data it shows, and what it was last sent
+  };
   tablets.add(client);
-  client.send({ t: "hello", voice: Boolean(config.voice), voiceStatus: tabletVoice, states: Object.fromEntries(buttonStates) });
+  client.send({ t: "hello", voice: Boolean(config.voice), voiceStatus: tabletVoice, states: Object.fromEntries(buttonStates), telemetry: telemetryState });
 
   const held = new Map(); // button id -> { sc } currently pressed by this tablet
   let lastSeen = Date.now();
@@ -957,6 +1044,7 @@ server.on("upgrade", (req, socket) => {
 try { loadLayout(); loadLayout("phone"); } catch (err) { fatal(`Layout error: ${err.message}`); }
 startSender();
 startVoice();
+startTelemetry();
 server.on("error", (err) => {
   if (err.code !== "EADDRINUSE") throw err;
   fatal(`Port ${config.port} is already in use. Is Tablet Deck already running? Otherwise change "port" in ${CONFIG_PATH}.`);
@@ -1057,9 +1145,12 @@ server.listen(config.port, "0.0.0.0", () => {
   console.log(config.onlyWhenGameFocused
     ? "\nKeys are only sent while Star Citizen is the window in front.\n"
     : "\nKeep the game window focused; keys go to whatever window is in front.\n");
+  if (!config.telemetryPassphrase) console.log(`Live game data is off. To light buttons from the game itself, set "telemetryPassphrase" in ${CONFIG_PATH}\n(see "Live game data" in the README).\n`);
 });
 
 const shutdown = () => {
+  telemetryClient?.removeAllListeners();
+  telemetryClient?.stop();
   for (const k of keyHolds.keys()) sendKey("u", k.split(":").map(Number));
   setTimeout(() => process.exit(0), 100);
 };
@@ -1075,7 +1166,7 @@ process.on("SIGBREAK", shutdown);
 // config.json and applied at once; the window restarts the server after port or voice ones.
 function applySetting(name, text) {
   const value = SETTINGS[name] ? SETTINGS[name](text) : undefined;
-  if (value === undefined) { console.error(`Setting not changed: "${text}" isn't a valid ${name}.`); return; }
+  if (value === undefined) { console.error(`Setting not changed: ${SECRET.has(name) ? "that" : `"${text}"`} isn't a valid ${name}.`); return; }
   saveSetting(name, value);
   // The port only changes when the server restarts, as the window does next.
   if (name !== "port") config[name] = value;
@@ -1084,13 +1175,15 @@ function applySetting(name, text) {
     ui({ t: "voiceConfidence", value });
     return;
   }
-  console.log(`Saved ${name}: ${value === true ? "on" : value === false ? "off" : Array.isArray(value) ? value.map((l) => l.name).join(", ") || "none" : value}.`);
+  if (SECRET.has(name)) console.log(`Saved ${name}${value ? "" : " (empty)"}.`);
+  else console.log(`Saved ${name}: ${value === true ? "on" : value === false ? "off" : Array.isArray(value) ? value.map((l) => l.name).join(", ") || "none" : value}.`);
   if (name.startsWith("ptt")) {
     sendPushToTalk();
     if (voiceStatus) ui({ ...voiceStatus, ptt: config.pttKey ? config.pttKeyName || "on" : "" });
   }
   // The listener restarts with the new phrases.
   if (name === "shortEmotes" && voice) voice.kill();
+  if (name.startsWith("telemetry")) startTelemetry();
   sendReady();
 }
 

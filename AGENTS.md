@@ -17,6 +17,7 @@ endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
 | path | what it is |
 |---|---|
 | `server.js` | the server: serves the deck, pairs tablets, sends keys, runs voice, the layout editor's API |
+| `telemetry.js`, `telemetry-schema.js` | the client for the game's telemetry service; the schema is generated |
 | `vendor/sc-telemetry/` | the SDK's `.proto` files, its licence and notice |
 | `public/` | the deck, the layout editor (`editor.*`) and the showcase |
 | `layouts/` | built-in layouts; `hud.json` is the source, most others are generated |
@@ -77,7 +78,9 @@ without the owner's explicit agreement:
 - **Match the surrounding code:** its naming, comment density and idiom.
   Comments explain why, not what.
 - **The server uses only Node's built-in modules.** Don't add runtime
-  dependencies. `devDependencies` are for the installer build only. Running
+  dependencies. `telemetry.js` speaks gRPC with Node's `http2` and its own
+  protobuf decoder for the same reason. A new local module the server requires
+  must be added to the inlining list in `scripts/build.js`. `devDependencies` are for the installer build only. Running
   needs Node 18 or newer; the build needs 20 or newer.
 - **C# must compile with the compiler that ships with Windows**
   (`csc.exe` from .NET Framework 4, i.e. C# 5): no newer language features, no
@@ -100,6 +103,7 @@ Never edit these by hand; change the source and rerun the tool:
 | `layouts/hud-phone.json` | `layouts/hud.json`, `tools/make-phone-layout.js` | `node tools/make-phone-layout.js` |
 | starter and ship layouts (`combat*.json`, `mining-salvage*.json`, `hauling-exploration*.json`, `prospector*.json`, `vulture*.json`) | `hud.json`, `hud-phone.json`, `tools/make-starter-layouts.js` | `node tools/make-starter-layouts.js` (after the phone layout) |
 | `keybinds/TabletDeck-StarCitizen.xml` | every button's `scAction` and keys | `node tools/make-profile.js` |
+| `telemetry-schema.js` | `vendor/sc-telemetry/proto/`, `tools/make-telemetry-schema.js` | `node tools/make-telemetry-schema.js` |
 
 A new `scAction` must be added to `ACTIONMAPS` in `tools/make-profile.js`, or
 the profile build stops.
@@ -117,7 +121,11 @@ done:
    `node server.js --dry-run --port 8790`. Open the deck, or the showcase at
    `http://localhost:8790/showcase.html?t=<pairing code>`, which shows each
    press, its keys and whether the focus check would have blocked it.
-5. For the website or the "Try it" page: `node scripts/build-site.js` and serve
+5. For live game data: `node tools/make-telemetry-schema.js --check`, then run
+   the mock game service `node tools/telemetry-mock.js` next to a dry-run
+   server whose `telemetryPassphrase` is `mock` and `telemetryPort` is `2943`
+   (see [Live game data](docs/DEVELOPMENT.md#live-game-data)).
+6. For the website or the "Try it" page: `node scripts/build-site.js` and serve
    `_site/`. The deck's demo mode is `public/index.html?demo`.
 
 Say what you couldn't check. Windows-only parts (the key sender, voice, the app

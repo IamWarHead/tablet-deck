@@ -56,6 +56,7 @@
     "Connecting…": ["Conectando…", "Connexion…", "Verbinde…"],
     "Connected": ["Conectado", "Connecté", "Verbunden"],
     "Reconnecting…": ["Reconectando…", "Reconnexion…", "Verbinde neu…"],
+    "Live game data": ["Datos del juego en vivo", "Données du jeu en direct", "Live-Spieldaten"],
     "Not paired": ["Sin emparejar", "Non appairé", "Nicht gekoppelt"],
     "Demo": ["Demo", "Démo", "Demo"],
     "Error": ["Error", "Erreur", "Fehler"],

@@ -7,6 +7,7 @@ signing, the website and the demo recording. For using Tablet Deck, see the
 
 - [Run from source](#run-from-source)
 - [Test without the game](#test-without-the-game)
+- [Live game data](#live-game-data)
 - [Project layout](#project-layout)
 - [Editing layouts by hand](#editing-layouts-by-hand)
 - [The keybind profile](#the-keybind-profile)
@@ -74,17 +75,59 @@ Against a normal server the page warns that taps send real keys.
 layout from `layouts/`, and presses only play their animations. The website's
 "Try it" page uses it (see [The website](#the-website)).
 
+## Live game data
+
+The server can read Star Citizen's own telemetry service (the Star Citizen
+SDK's `GameTelemetryService`, schema `sc.game.telemetry.v1`) on
+`127.0.0.1:2942`. It's off while `telemetryPassphrase` in `config.json` is
+empty. `telemetry.js` streams frames over Node's built-in `http2`, decodes them
+with the tables in `telemetry-schema.js`, and reconnects by itself. The server
+logs each status change as `Live game data: ...` (the app window shows it in its
+log) and sends tablets:
+
+| message | when |
+|---|---|
+| `{ t: "telemetry", state }` | the connection changes: `live`, `connecting`, `no-game`, `no-passphrase`, `auth`, `busy`, `error` or `off` (also in `hello`) |
+| `{ t: "tm", v: { field: value } }` | about 10 times a second, only the fields the tablet's layout shows (`"field"` on any element) that changed; `null` when the game stopped sending one |
+| `{ t: "ev", type }` | a game event: `ACTOR_SPAWN`, `ACTOR_DEAD`, `ACTOR_ENTER_SEAT`, `ACTOR_LEAVE_SEAT`, `ACTOR_RESPAWN`, `ACTOR_DOWNED` |
+
+Field names are the paths in the frame, as in the SDK's field catalog, e.g.
+`vehicle.state.flight.instruments.speed` or `vehicle.state.doors.lock_state`.
+Enums use the value's name without its prefix (`DEPLOYED`, `SCM`). On the deck,
+`window` gets a `deck-telemetry` event with `{ values }` or `{ event }`.
+
+Telemetry is display only: nothing in it may press a key (see
+[AGENTS.md](../AGENTS.md#ground-rules)).
+
+**Without the game**, run the mock service, which streams a made-up ship at 20
+frames a second and takes commands such as `gear`, `lights`, `doors`, `scm`,
+`exit` (leave the seat), `die` and `auto` on its console:
+
+```
+node tools/telemetry-mock.js
+node server.js --set telemetryPassphrase=mock telemetryPort=2943
+node server.js --dry-run --port 8790
+```
+
+**After a game patch**, copy the SDK's new `.proto` files into
+`vendor/sc-telemetry/proto` and run `node tools/make-telemetry-schema.js` (the
+installer build checks it's up to date). See
+[vendor/sc-telemetry/README.md](../vendor/sc-telemetry/README.md).
+
 ## Project layout
 
 | path | what it is |
 |---|---|
 | `server.js` | the server: serves the deck, pairs tablets, sends keys, runs voice, the layout editor's API |
 | `qr.js` | QR code generator for the console and the app window |
+| `telemetry.js` | the client for Star Citizen's telemetry service: gRPC over Node's `http2`, the protobuf decoder, the lit-button groups it confirms |
+| `telemetry-schema.js` | the telemetry message tables (generated from `vendor/sc-telemetry/proto`) |
+| `vendor/sc-telemetry/` | the Star Citizen SDK's `.proto` files, its licence and notice |
 | `public/` | the deck (`index.html`, `app.js`, `canvas.js`, `i18n.js`, themes, icons, animations), the layout editor (`editor.*`) and the showcase |
 | `layouts/` | built-in layouts; `hud-phone.json` and the starter layouts are generated |
 | `keybinds/` | the Tablet Deck Keyboard profile for Star Citizen (generated) |
 | `native/` | C# sources: `launcher.cs` (the app window), `keysender.cs`, `voice.cs` |
-| `tools/` | generators for the phone layout, starter layouts and keybind profile, and the demo recorder |
+| `tools/` | generators for the phone layout, starter layouts, keybind profile and telemetry schema, the mock telemetry service and the demo recorder |
 | `scripts/` | the installer build and release notes |
 | `installer/` | the Inno Setup script |
 | `site/` | the website (GitHub Pages) |

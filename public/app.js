@@ -334,6 +334,11 @@
 
   // Status shows in the header (grid layouts) and in canvas chrome, so update every copy.
   let online = { on: false, text: "Connecting…" };
+  // Live game data from the PC (Star Citizen's telemetry): its state ("live", "off", ...) and
+  // the latest value of each field this layout shows. Display only; nothing here presses keys.
+  // "deck-telemetry" events tell readouts about new values ({ values }) and game events ({ event }).
+  const telemetry = { state: "off", values: {} };
+  const telemetryEvent = (detail) => window.dispatchEvent(new CustomEvent("deck-telemetry", { detail }));
   function setOnline(on, text) {
     online = { on, text };
     refreshStatus();
@@ -341,7 +346,8 @@
   function refreshStatus() {
     document.body.classList.toggle("offline", !online.on);
     for (const d of document.querySelectorAll("#dot, .js-dot")) d.classList.toggle("on", online.on);
-    for (const t of document.querySelectorAll("#statusText, .js-status")) t.textContent = tr(online.text);
+    const text = tr(online.text) + (online.on && telemetry.state === "live" ? ` · ${tr("Live game data")}` : "");
+    for (const t of document.querySelectorAll("#statusText, .js-status")) t.textContent = text;
   }
 
   function send(obj) {
@@ -368,7 +374,17 @@
       let msg;
       try { msg = JSON.parse(e.data); } catch { return; }
       if (msg.t === "blocked") { toast("Star Citizen not focused"); buzz([30, 60, 30]); }
-      else if (msg.t === "hello") { applyVoiceStatus(msg.voiceStatus || { state: msg.voice ? "ready" : "off" }); states = msg.states || {}; showStates(); }
+      else if (msg.t === "hello") {
+        applyVoiceStatus(msg.voiceStatus || { state: msg.voice ? "ready" : "off" });
+        telemetry.state = msg.telemetry || "off";
+        states = msg.states || {}; showStates(); refreshStatus();
+      }
+      else if (msg.t === "telemetry") { telemetry.state = msg.state; refreshStatus(); showStates(); }
+      else if (msg.t === "tm") {
+        for (const [k, v] of Object.entries(msg.v || {})) { if (v === null) delete telemetry.values[k]; else telemetry.values[k] = v; }
+        telemetryEvent({ values: msg.v });
+      }
+      else if (msg.t === "ev") telemetryEvent({ event: msg.type });
       else if (msg.t === "state") { states[msg.group] = msg.on; showStates(msg.group); }
       else if (msg.t === "states") { states = msg.states || {}; showStates(); }
       else if (msg.t === "voice-status") applyVoiceStatus(msg);
