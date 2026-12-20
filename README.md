@@ -338,14 +338,15 @@ reports, and buttons still press keys the usual way.
 1. In Star Citizen, open **Options → Comms, FOIP, VR & Head Tracking**, scroll
    to the end and set **Game Telemetry** to **Yes**.
 2. Click **Game Telemetry Passphrase** to copy the passphrase.
-3. Open the Settings folder (the window's **Settings folder** button) and paste
-   it into `config.json` as `"telemetryPassphrase": "<the passphrase>"`, then
-   restart Tablet Deck.
+3. In Tablet Deck, click **Settings**, paste it into **Live game data → Game
+   Telemetry Passphrase** and click **Save**. (Running from source, put it in
+   `config.json` as `"telemetryPassphrase": "<the passphrase>"` and restart.)
 
-The window's log shows `Live game data: connected`, and the tablet shows
+The window's Telemetry panel shows **Game data: Receiving**, the log shows
+`Live game data: connected`, and the tablet shows
 **Connected · Live game data** at the top. It connects by itself whenever the
 game runs; until then the log says it's waiting. If you click **Regenerate**
-in the game, paste the new passphrase.
+in the game, paste the new passphrase. Clear the field to turn it off.
 
 - **Leave Local Services Access on Local Only.** Tablet Deck reads the game on
   this PC (`127.0.0.1:2942`); the game's service isn't encrypted, so it

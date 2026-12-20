@@ -8,14 +8,15 @@ before tagging a release.
 ## Unreleased
 
 - **Live game data:** with Star Citizen's Game Telemetry turned on and its
-  passphrase in `config.json` (`telemetryPassphrase`), lit buttons follow the
+  passphrase in **Settings → Live game data**, lit buttons follow the
   game itself: landing gear, VTOL, power, weapons, engines, shields, speed
   limiter, ESP, G-safety, lights, doors and door locks. Change something with
   the keyboard or HOTAS and the deck follows. The tablet shows **Connected ·
   Live game data**, and lights the game doesn't report (such as Flight Ready)
   show with a dashed outline and clear on respawn. Tablet Deck only reads the
   game on this PC and never presses anything because of it; see "Live game
-  data" in the README.
+  data" in the README. The window's Telemetry panel shows whether game data is
+  coming in.
 - **Master: SCM** and **Master: NAV** light up for the active master mode, from
   live game data only.
 - Custom layouts can tie any lit button to a game value with `"bind"` and

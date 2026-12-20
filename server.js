@@ -1239,8 +1239,9 @@ if (UI) {
     pendingInput = lines.pop();
     for (const line of lines.map((l) => l.trim())) {
       if (line === "quit") { shutdown(); return; }
-      const set = /^set (\w+) (.+)$/.exec(line);
-      if (set) applySetting(set[1], set[2].trim());
+      // The value may be empty, e.g. a cleared telemetryPassphrase.
+      const set = /^set (\w+)(?: (.*))?$/.exec(line);
+      if (set) applySetting(set[1], (set[2] || "").trim());
     }
   });
   process.stdin.on("end", shutdown);

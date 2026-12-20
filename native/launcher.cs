@@ -169,6 +169,14 @@ static class Lang
         { "CONNECT", new[] { "CONECTAR", "CONNEXION", "VERBINDEN" } },
         { "LINK", new[] { "ENLACE", "LIEN", "LINK" } },
         { "TELEMETRY", new[] { "TELEMETRÍA", "TÉLÉMÉTRIE", "TELEMETRIE" } },
+        { "GAME DATA", new[] { "DATOS DEL JUEGO", "DONNÉES DU JEU", "SPIELDATEN" } },
+        { "RECEIVING", new[] { "RECIBIENDO", "EN RÉCEPTION", "EMPFANGEN" } },
+        { "CONNECTING", new[] { "CONECTANDO", "CONNEXION", "VERBINDE" } },
+        { "WAITING FOR THE GAME", new[] { "ESPERANDO AL JUEGO", "EN ATTENTE DU JEU", "WARTE AUF DAS SPIEL" } },
+        { "OFF IN THE GAME", new[] { "DESACTIVADO EN EL JUEGO", "DÉSACTIVÉ DANS LE JEU", "IM SPIEL AUS" } },
+        { "WRONG PASSPHRASE", new[] { "CONTRASEÑA INCORRECTA", "MAUVAISE PHRASE SECRÈTE", "FALSCHE PASSPHRASE" } },
+        { "TRYING AGAIN", new[] { "REINTENTANDO", "NOUVEL ESSAI", "NEUER VERSUCH" } },
+        { "OFF: SEE SETTINGS", new[] { "DESACTIVADO: VER AJUSTES", "DÉSACTIVÉ : VOIR RÉGLAGES", "AUS: SIEHE EINSTELLUNGEN" } },
         { "VOICE", new[] { "VOZ", "VOIX", "STIMME" } },
         { "SYSTEM", new[] { "SISTEMA", "SYSTÈME", "SYSTEM" } },
         { "LOG", new[] { "REGISTRO", "JOURNAL", "PROTOKOLL" } },
@@ -340,6 +348,12 @@ static class Lang
         { "LINKS", new[] { "ENLACES", "LIENS", "LINKS" } },
         { "Websites the tablet can open on this PC", new[] { "Webs que la tablet puede abrir en este PC", "Sites que la tablette peut ouvrir", "Websites für das Tablet" } },
         { "One per line: Name | https://address. The tablet only sees the names, so it can't open anything else.", new[] { "Una por línea: Nombre | https://dirección. La tablet solo ve los nombres, así que no puede abrir nada más.", "Un par ligne : Nom | https://adresse. La tablette ne voit que les noms, elle ne peut donc rien ouvrir d'autre.", "Eine pro Zeile: Name | https://adresse. Das Tablet sieht nur die Namen und kann daher nichts anderes öffnen." } },
+        { "LIVE GAME DATA", new[] { "DATOS DEL JUEGO EN VIVO", "DONNÉES DU JEU EN DIRECT", "LIVE-SPIELDATEN" } },
+        { "Game Telemetry Passphrase", new[] { "Game Telemetry Passphrase", "Game Telemetry Passphrase", "Game Telemetry Passphrase" } },
+        { "Show", new[] { "Mostrar", "Afficher", "Zeigen" } },
+        { "Hide", new[] { "Ocultar", "Masquer", "Verbergen" } },
+        { "In Star Citizen: Options > Comms, FOIP, VR & Head Tracking, set Game Telemetry to Yes, then click Game Telemetry Passphrase to copy it. Empty turns live game data off.", new[] { "En Star Citizen: Opciones > Comms, FOIP, VR & Head Tracking, pon Game Telemetry en Sí y pulsa Game Telemetry Passphrase para copiarla. Vacía, sin datos en vivo.", "Dans Star Citizen : Options > Comms, FOIP, VR & Head Tracking, mettez Game Telemetry sur Oui puis cliquez sur Game Telemetry Passphrase pour la copier. Vide : pas de données en direct.", "In Star Citizen: Optionen > Comms, FOIP, VR & Head Tracking, Game Telemetry auf Ja stellen und Game Telemetry Passphrase anklicken, um sie zu kopieren. Leer: keine Live-Daten." } },
+        { "That isn't a Game Telemetry Passphrase. Copy it again from Star Citizen's Comms settings.", new[] { "Eso no es una Game Telemetry Passphrase. Cópiala de nuevo en los ajustes de Comms de Star Citizen.", "Ce n'est pas une Game Telemetry Passphrase. Copiez-la à nouveau depuis les réglages Comms de Star Citizen.", "Das ist keine Game Telemetry Passphrase. Kopiere sie erneut aus den Comms-Einstellungen von Star Citizen." } },
         { "Install keybind profile...", new[] { "Instalar perfil de teclas...", "Installer le profil de touches...", "Tastenprofil installieren..." } },
         { "Language", new[] { "Idioma", "Langue", "Sprache" } },
         { "Automatic", new[] { "Automático", "Automatique", "Automatisch" } },
@@ -1265,6 +1279,7 @@ class DeckWindow : Form
     readonly Queue<DateTime> recentPresses = new Queue<DateTime>();
     int pressCount, blockedCount;
     string lastPress = "";
+    string gameData = "off"; // live game data's state (see TELEMETRY_TEXT in server.js)
     // Panel boxes, set by Arrange.
     RectangleF connectBox, linkBox, telemetryBox, voiceBox, systemBox, logBox, bannerBox;
 
@@ -1587,6 +1602,7 @@ class DeckWindow : Form
     {
         var r = telemetryBox;
         Hud.PanelBox(g, r, "TELEMETRY");
+        DrawGameData(g, r);
         float y = r.Y + 32, h = r.Height - 46, x = r.X + 16, gap = 10;
         float total = r.Width - 32 - gap * 2;
         var tablets = new RectangleF(x, y, total * 0.24f, h);
@@ -1625,6 +1641,31 @@ class DeckWindow : Form
                     g.FillRectangle(brush, graph.X + i * bar + 1, graph.Bottom - bh, bar - 2, bh);
                 }
         using (var pen = new Pen(Hud.Line, 1f)) g.DrawLine(pen, graph.X, graph.Bottom + 1, graph.Right, graph.Bottom + 1);
+    }
+
+    // Live game data's state in the panel's title row, over the end of its line.
+    void DrawGameData(Graphics g, RectangleF r)
+    {
+        string word = !serverReady ? "-"
+            : gameData == "live" ? "RECEIVING"
+            : gameData == "connecting" ? "CONNECTING"
+            : gameData == "no-game" ? "WAITING FOR THE GAME"
+            : gameData == "no-passphrase" ? "OFF IN THE GAME"
+            : gameData == "auth" || gameData == "busy" ? "WRONG PASSPHRASE"
+            : gameData == "error" ? "TRYING AGAIN"
+            : "OFF: SEE SETTINGS";
+        Color color = !serverReady || gameData == "off" || gameData == "connecting" || gameData == "no-game" ? Hud.Dim
+            : gameData == "live" ? Hud.Good : Hud.Warn;
+        string caption = Lang.T("GAME DATA");
+        word = Lang.T(word);
+        float ww = Hud.SpacedWidth(g, word, Hud.Label(11), 1.2f), cw = Hud.SpacedWidth(g, caption, Hud.Label(11), 1.2f);
+        float right = r.Right - 72, x = right - ww - 18 - cw - 8;
+        var behind = new RectangleF(x - 8, r.Y + 6, right - x + 8, 20);
+        using (var back = new SolidBrush(Hud.Back)) g.FillRectangle(back, behind);
+        using (var fill = new SolidBrush(Hud.Fade(Hud.Panel, 168))) g.FillRectangle(fill, behind);
+        Hud.Spaced(g, caption, Hud.Label(11), Hud.Dim, x, r.Y + 10, 1.2f);
+        Hud.Dot(g, color, right - ww - 9, r.Y + 16);
+        Hud.Spaced(g, word, Hud.Label(11), color, right - ww, r.Y + 10, 1.2f);
     }
 
     static void Tile(Graphics g, RectangleF r, string caption, string value, Color color, string note)
@@ -1675,6 +1716,7 @@ class DeckWindow : Form
         voiceText = () => Lang.T("Starting...");
         voiceColor = Hud.Dim;
         tabletCount = 0;
+        gameData = "off"; // a server that stays off says nothing
         string exe = Path.Combine(appDir, "TabletDeckServer.exe");
         if (!File.Exists(exe))
         {
@@ -1901,6 +1943,9 @@ class DeckWindow : Form
                     AppendLog(Lang.F("Windows treats \"{0}\" as a Public network, so tablets can't connect. In Windows: Settings > Network & Internet > {0} > set it to Private.", publicNetwork), Hud.Warn);
                     if (!Visible) Notify(Lang.T("Tablets can't connect"), Lang.F("Windows treats \"{0}\" as a Public network. Open Tablet Deck to fix it.", publicNetwork));
                 }
+                break;
+            case "telemetry":
+                gameData = Str(ev, "state");
                 break;
             case "fatal":
                 fatalText = Str(ev, "text");
@@ -2282,8 +2327,9 @@ class DeckWindow : Form
                 return;
             }
             var pairs = new List<string>();
-            // Quoted, since some values have spaces (e.g. "pttKeyName=Numpad 5"); none have quotes.
-            foreach (var change in dialog.Changes) pairs.Add("\"" + change.Key + "=" + change.Value.Replace("\"", "\\\"") + "\"");
+            // Quoted, since some values have spaces (e.g. "pttKeyName=Numpad 5"), and a
+            // passphrase may have quotes and backslashes too.
+            foreach (var change in dialog.Changes) pairs.Add(QuoteArg(change.Key + "=" + change.Value));
             try
             {
                 var psi = new ProcessStartInfo(Path.Combine(appDir, "TabletDeckServer.exe"), "--set " + string.Join(" ", pairs.ToArray()))
@@ -2307,6 +2353,22 @@ class DeckWindow : Form
             }
             if (server == null) StartServer();
         }
+    }
+
+    // One command-line argument, quoted the way Windows programs split them back up.
+    static string QuoteArg(string s)
+    {
+        var sb = new StringBuilder("\"");
+        int backslashes = 0;
+        foreach (char c in s)
+        {
+            if (c == '\\') { backslashes++; continue; }
+            sb.Append('\\', c == '"' ? backslashes * 2 + 1 : backslashes);
+            backslashes = 0;
+            sb.Append(c);
+        }
+        sb.Append('\\', backslashes * 2);
+        return sb.Append('"').ToString();
     }
 
     // ---------- buttons ----------
@@ -2669,6 +2731,7 @@ class SettingsWindow : HudDialog
     readonly ComboBox language = new ComboBox();
     readonly ComboBox pttMode = new ComboBox();
     readonly TextBox links = new TextBox();
+    readonly TextBox passphrase = new TextBox();
     readonly ComboBox windowLanguage = new ComboBox();
     public bool LanguageChanged; // saved already; the window shows it once Settings closes
 
@@ -2709,7 +2772,8 @@ class SettingsWindow : HudDialog
         if (list.Count > 12) { MessageBox.Show(this, Lang.T("Up to 12 links, please."), "Tablet Deck", MessageBoxButtons.OK, MessageBoxIcon.Warning); return null; }
         return new JavaScriptSerializer().Serialize(list);
     }
-    readonly HudView.Item pttSound, shortEmotes, pttButton;
+    readonly HudView.Item pttSound, shortEmotes, pttButton, showPassphrase;
+    const string HintPassphrase = "In Star Citizen: Options > Comms, FOIP, VR & Head Tracking, set Game Telemetry to Yes, then click Game Telemetry Passphrase to copy it. Empty turns live game data off.";
     int pttKey;          // Windows virtual-key code, 0 = none
     string pttName = "";
     bool capturing;      // waiting for the player to press the push-to-talk key
@@ -2760,9 +2824,9 @@ class SettingsWindow : HudDialog
     }
 
     // Two columns of panels: pairing, keys and voice on the left, push-to-talk and links on
-    // the right, and the buttons along the bottom.
+    // the right, live game data across both, and the buttons along the bottom.
     public SettingsWindow(Dictionary<string, object> current, bool portFromCommandLine, Icon icon, string keybindProfile)
-        : base("Tablet Deck settings", icon, 800, 584)
+        : base("Tablet Deck settings", icon, 800, 700)
     {
         this.current = current;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -2843,13 +2907,30 @@ class SettingsWindow : HudDialog
         links.Text = LinksText();
         Hint("One per line: Name | https://address. The tablet only sees the names, so it can't open anything else.", 424, 468, 344, 48);
 
-        Button("Install keybind profile...", 16, 540, 250, delegate
+        // Star Citizen's Game Telemetry Passphrase (see telemetry.js). Hidden like a password,
+        // since the window may be on a streamed screen.
+        Panel("LIVE GAME DATA", 16, 536, 768, 104);
+        Caption("Game Telemetry Passphrase", 32, 568);
+        Field(passphrase, 32, 584, 290, 28);
+        passphrase.Font = new Font("Consolas", 11f);
+        passphrase.MaxLength = 128;
+        passphrase.UseSystemPasswordChar = true;
+        passphrase.Text = Get("telemetryPassphrase", "");
+        showPassphrase = Button("Show", 330, 584, 84, delegate
+        {
+            passphrase.UseSystemPasswordChar = !passphrase.UseSystemPasswordChar;
+            showPassphrase.Text = passphrase.UseSystemPasswordChar ? "Show" : "Hide";
+            Redraw();
+        });
+        Hint(HintPassphrase, 430, 562, 338, 72);
+
+        Button("Install keybind profile...", 16, 656, 250, delegate
         {
             using (var dialog = new KeybindProfileWindow(keybindProfile, Icon)) dialog.ShowDialog(this);
         });
         // The window's own language; the tablet picks its language in Deck settings.
-        Caption("Language", 282, 548);
-        Field(windowLanguage, 372, 540, 180, 28);
+        Caption("Language", 282, 664);
+        Field(windowLanguage, 372, 656, 180, 28);
         windowLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
         windowLanguage.FlatStyle = FlatStyle.Flat;
         foreach (var choice in Lang.Choices) windowLanguage.Items.Add(choice[0] == "" ? Lang.T(choice[1]) : choice[1]);
@@ -2857,8 +2938,8 @@ class SettingsWindow : HudDialog
         for (int i = 0; i < Lang.Choices.Length; i++) if (Lang.Choices[i][0] == saved) windowLanguage.SelectedIndex = i;
         if (windowLanguage.SelectedIndex < 0) windowLanguage.SelectedIndex = 0;
 
-        Primary("Save", 584, 540, 96, delegate { Save(); });
-        Button("Cancel", 688, 540, 96, delegate { DialogResult = DialogResult.Cancel; });
+        Primary("Save", 584, 656, 96, delegate { Save(); });
+        Button("Cancel", 688, 656, 96, delegate { DialogResult = DialogResult.Cancel; });
         Accept = Save;
         Cancel = delegate { DialogResult = DialogResult.Cancel; };
         ResumeLayout(false);
@@ -2906,6 +2987,14 @@ class SettingsWindow : HudDialog
             language.Focus();
             return;
         }
+        // The game's rule: up to 128 printable ASCII characters, no space at either end.
+        string newPassphrase = passphrase.Text.Trim();
+        if (!System.Text.RegularExpressions.Regex.IsMatch(newPassphrase, @"^([\x21-\x7e]([\x20-\x7e]{0,126}[\x21-\x7e])?)?$"))
+        {
+            MessageBox.Show(this, Lang.T("That isn't a Game Telemetry Passphrase. Copy it again from Star Citizen's Comms settings."), "Tablet Deck", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            passphrase.Focus();
+            return;
+        }
         Change("token", Get("token", "").Trim().ToLowerInvariant(), newCode, false);
         if (port.Enabled) Change("port", GetNumber("port", 8765).ToString(), ((int)port.Value).ToString(), true);
         Change("onlyWhenGameFocused", OnOff(GetBool("onlyWhenGameFocused", true)), OnOff(focus.On), false);
@@ -2920,6 +3009,7 @@ class SettingsWindow : HudDialog
         Change("pttMode", Get("pttMode", "hold"), pttMode.SelectedIndex == 1 ? "toggle" : "hold", false);
         Change("pttSound", OnOff(GetBool("pttSound", true)), OnOff(pttSound.On), false);
         Change("shortEmotes", OnOff(GetBool("shortEmotes", false)), OnOff(shortEmotes.On), false);
+        Change("telemetryPassphrase", Get("telemetryPassphrase", ""), newPassphrase, false);
         if (links.Text.Trim() != LinksText().Trim())
         {
             string json = LinksJson();
