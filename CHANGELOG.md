@@ -7,6 +7,12 @@ before tagging a release.
 
 ## Unreleased
 
+- Tablet Deck is now **Tablet Deck X**. Updates come from
+  [IamWarHead/tablet-deck](https://github.com/IamWarHead/tablet-deck). Your
+  settings, the install folder and the Tablet Deck Keyboard profile stay as
+  they are.
+- **Magyar (Hungarian):** the deck, the app window, the layout editor, the
+  installer and the website come in Hungarian.
 - **Live game data:** with Star Citizen's Game Telemetry turned on and its
   passphrase in **Settings → Live game data**, lit buttons follow the
   game itself: landing gear, VTOL, power, weapons, engines, shields, speed

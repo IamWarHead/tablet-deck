@@ -105,10 +105,11 @@ h3 { font-size: 20px; }
 
 footer { margin-top: 40px; padding: 30px clamp(16px, 4vw, 48px) 40px; border-top: 1px solid var(--line); text-align: center; color: var(--dim); }
 footer a { color: var(--text); }
+footer .lang-switch [aria-current] { color: var(--accent); font-weight: 600; }
 
 @media (max-width: 860px) {
   .hero, .split, .split.reverse { grid-template-columns: 1fr; }
   .split.reverse > div { order: 0; }
   .steps { grid-template-columns: 1fr; }
-  .top nav a:not(:nth-last-child(-n+2)) { display: none; }
+  .top nav a:not(:nth-last-child(-n+3)) { display: none; }
 }

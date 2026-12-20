@@ -18,6 +18,7 @@
 <body class="editor">
 <div class="ed-bar">
   <strong class="ed-title">Layout editor</strong>
+  <select id="edLang" aria-label="Language"></select>
   <select id="layoutSelect" aria-label="Layout to edit"></select>
   <button id="importBtn" type="button" title="Open a layout file someone shared, to look at it and save it as yours">Import…</button>
   <button id="exportBtn" type="button" title="Save this layout as a file to share">Export</button>
@@ -40,6 +41,7 @@
 <div id="edStatus" role="status" aria-live="polite"></div>
 
 <script src="icons.js"></script>
+<script src="i18n.js"></script>
 <script src="fx.js"></script>
 <script src="canvas.js"></script>
 <script src="editor.js"></script>

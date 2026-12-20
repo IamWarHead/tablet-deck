@@ -195,7 +195,7 @@ Text is written in English and translated where it's shown, so layouts, keys
 and voice phrases never change with the language.
 
 - **The deck:** `public/i18n.js` maps each English text to
-  `[Español, Français, Deutsch]`. `t()` translates; `canvas.js`, `fx.js` and
+  `[Español, Français, Deutsch, Magyar]`. `t()` translates; `canvas.js`, `fx.js` and
   `app.js` call it for what they draw, and `apply()` translates the fixed text
   in `index.html`. Text without an entry shows in English, which is how players'
   own labels stay as they wrote them.
@@ -203,6 +203,12 @@ and voice phrases never change with the language.
   switches, links and panel titles translate when they're drawn; other text goes
   through `Lang.T()` or `Lang.F()` (with `{0}` placeholders). Status lines that
   stay on screen are kept as functions, so they follow a language change at once.
+- **The layout editor:** `editor.js` uses the same `t()`; its own entries sit in
+  the "layout editor" section of `i18n.js` and so far only have Magyar. A null
+  column shows the English text.
+- **The installer:** `[CustomMessages]` in `installer/TabletDeck.iss`, one line
+  per language. Keep the file saved as UTF-8 with a BOM.
+- **The website:** `site/index.html` (English) and `site/hu/index.html` (Magyar).
 
 When you add a label, button, panel or message, add its translations too. To
 check a layout's coverage, every `label`, `title` and `text` in `layouts/`

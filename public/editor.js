@@ -13,6 +13,9 @@
   const COLORS = ["", "green", "amber", "red", "blue"];
   const ANIMS = ["", "flash", "ripple", "gear", "charge", "burst", "glow", "recoil", "streak", "doors", "lock", "hazard", "timed"];
   const MODES = { tap: "Tap (quick press)", hold: "Hold (held while your finger is down)", timed: "Long press (held for a set time)" };
+  // The editor's own text in the chosen language (i18n.js); layout data, key names and
+  // anything sent to the server stay as they are.
+  const tr = window.DeckI18n.t;
 
   let info = null;       // { layouts, keys, overrides } from the server
   let file = "";         // the layout file being edited
@@ -120,7 +123,7 @@
     // The preview isn't connected to anything; its status line says so instead of "Connecting…".
     refreshStatus() {
       for (const d of document.querySelectorAll(".js-dot")) d.classList.add("on");
-      for (const t of document.querySelectorAll(".js-status")) t.textContent = "Editing";
+      for (const t of document.querySelectorAll(".js-status")) t.textContent = tr("Editing");
     },
     store,
     deckIcon: window.deckIcon,
@@ -161,7 +164,7 @@
       if (box) box.remove();
       box = document.createElement("div");
       box.id = "edSel";
-      box.innerHTML = `<i class="handle" title="Drag to resize"></i>`;
+      box.innerHTML = `<i class="handle" title="${tr("Drag to resize")}"></i>`;
       box.querySelector(".handle").addEventListener("pointerdown", startResize);
       canvas.appendChild(box);
     }
@@ -288,7 +291,7 @@
     target.splice(near ? target.indexOf(near.button) + 1 : target.length, 0, b);
     redraw();
     select(b.id);
-    status("Added a button. Set its label and keys on the right.");
+    status(tr("Added a button. Set its label and keys on the right."));
   }
 
   function duplicate() {
@@ -313,7 +316,7 @@
     selectedId = null;
     redraw();
     renderProps();
-    status(`Deleted "${near.button.label}". Undo brings it back.`);
+    status(tr("Deleted \"{0}\". Undo brings it back.", near.button.label));
   }
 
   // Grid and menu buttons have no position; they move within their list instead.
@@ -364,16 +367,16 @@
     const b = selected();
     $("dupBtn").disabled = $("delBtn").disabled = !b;
     if (!b) {
-      side.innerHTML = `<div class="help"><h2>Edit the layout</h2>
-        <p>Click a button to select it, then drag it to move it, or drag the yellow corner to resize it. Arrow keys nudge it (hold Shift for bigger steps).</p>
-        <p>The arrows under each half flip through panels, and mode switches (like Landing / Docking) work, so you can reach every button.</p>
-        <p>Buttons in automatic grids and menus keep their place in the grid; move them with "Earlier" and "Later".</p>
-        <p>Saving makes your own copy of the layout. The built-in layouts never change.</p></div>`;
+      side.innerHTML = `<div class="help"><h2>${tr("Edit the layout")}</h2>
+        <p>${tr("Click a button to select it, then drag it to move it, or drag the yellow corner to resize it. Arrow keys nudge it (hold Shift for bigger steps).")}</p>
+        <p>${tr("The arrows under each half flip through panels, and mode switches (like Landing / Docking) work, so you can reach every button.")}</p>
+        <p>${tr("Buttons in automatic grids and menus keep their place in the grid; move them with \"Earlier\" and \"Later\".")}</p>
+        <p>${tr("Saving makes your own copy of the layout. The built-in layouts never change.")}</p></div>`;
       return;
     }
-    side.append(make("h2", { textContent: b.label || "(no label)" }), make("div", { className: "id", textContent: `id: ${b.id}` }));
+    side.append(make("h2", { textContent: b.label || tr("(no label)") }), make("div", { className: "id", textContent: `id: ${b.id}` }));
 
-    side.append(field("Label", textInput(b.label, (v) => { b.label = v; side.querySelector("h2").textContent = v || "(no label)"; })));
+    side.append(field(tr("Label"), textInput(b.label, (v) => { b.label = v; side.querySelector("h2").textContent = v || tr("(no label)"); })));
 
     // Keys: follows the Star Citizen keybind for its action, or its own keys.
     const following = Boolean(b.scAction);
@@ -386,18 +389,18 @@
         if (cb.checked) { b.scAction = b._scAction; delete b._scAction; }
         else { b._scAction = b.scAction; delete b.scAction; b.keys = effectiveKeys({ ...b, scAction: b._scAction }); }
       }));
-      follow.append(cb, make("span", { textContent: "Follow game keybind" }));
+      follow.append(cb, make("span", { textContent: tr("Follow game keybind") }));
       keysBox.append(follow);
       keysBox.append(make("div", { className: "hint", textContent: following
-        ? `Uses your Star Citizen keybind for "${action}". To change its key, rebind it in the game, or untick this to set your own.`
-        : `Uses its own keys below instead of your Star Citizen keybind for "${action}".` }));
+        ? tr("Uses your Star Citizen keybind for \"{0}\". To change its key, rebind it in the game, or untick this to set your own.", action)
+        : tr("Uses its own keys below instead of your Star Citizen keybind for \"{0}\".", action) }));
     }
     const chips = make("div", { className: `chips${following ? " locked" : ""}` });
     const keys = String(effectiveKeys(b)).split("+").filter(Boolean);
     keys.forEach((k, i) => {
       const chip = make("span", { textContent: k });
       if (!following) {
-        const x = make("button", { type: "button", textContent: "×", title: "Remove this key" });
+        const x = make("button", { type: "button", textContent: "×", title: tr("Remove this key") });
         x.addEventListener("click", change(() => { b.keys = keys.filter((_, j) => j !== i).join("+") || "f13"; }));
         chip.append(x);
       }
@@ -406,7 +409,7 @@
     keysBox.append(chips);
     if (!following) {
       const pick = make("select");
-      pick.append(make("option", { value: "", textContent: "Add a key…" }));
+      pick.append(make("option", { value: "", textContent: tr("Add a key…") }));
       for (const k of info.keys) pick.append(make("option", { value: k, textContent: k }));
       pick.addEventListener("change", change(() => {
         if (!pick.value) return;
@@ -420,33 +423,33 @@
     }
     const sameKeys = [];
     eachButton((o) => { if (o !== b && effectiveKeys(o) === effectiveKeys(b)) sameKeys.push(o.label); });
-    if (sameKeys.length) keysBox.append(make("div", { className: "warn", textContent: `Same keys as: ${[...new Set(sameKeys)].join(", ")}` }));
-    side.append(field("Keys", keysBox));
+    if (sameKeys.length) keysBox.append(make("div", { className: "warn", textContent: tr("Same keys as: {0}", [...new Set(sameKeys)].join(", ")) }));
+    side.append(field(tr("Keys"), keysBox));
 
     // Mode.
     const mode = make("select");
-    for (const [v, t] of Object.entries(MODES)) mode.append(make("option", { value: v, textContent: t, selected: (b.mode || "tap") === v }));
+    for (const [v, t] of Object.entries(MODES)) mode.append(make("option", { value: v, textContent: tr(t), selected: (b.mode || "tap") === v }));
     mode.addEventListener("change", change(() => { b.mode = mode.value; if (b.mode === "timed" && !b.ms) b.ms = 1500; }));
-    side.append(field("How it presses", mode));
+    side.append(field(tr("How it presses"), mode));
     if (b.mode === "timed") {
       const ms = make("input", { type: "number", min: 100, max: 10000, step: 100, value: b.ms || 1500 });
       ms.addEventListener("change", change(() => { b.ms = Math.max(100, Math.min(10000, Number(ms.value) || 1500)); }));
-      side.append(field("Hold time (milliseconds)", ms));
+      side.append(field(tr("Hold time (milliseconds)"), ms));
     }
 
     // Look.
     const color = make("select");
-    for (const c of COLORS) color.append(make("option", { value: c, textContent: c || "Theme colour", selected: (b.color || "") === c }));
+    for (const c of COLORS) color.append(make("option", { value: c, textContent: c || tr("Theme colour"), selected: (b.color || "") === c }));
     color.addEventListener("change", change(() => { if (color.value) b.color = color.value; else delete b.color; }));
-    side.append(field("Colour", color));
+    side.append(field(tr("Colour"), color));
 
     const iconBox = make("div");
     const current = make("div", { className: "icon-pick" });
     current.innerHTML = b.icon ? window.deckIcon(b.icon) : "";
-    const toggle = make("button", { type: "button", textContent: b.icon ? `${b.icon} (change)` : "Pick an icon" });
+    const toggle = make("button", { type: "button", textContent: b.icon ? tr("{0} (change)", b.icon) : tr("Pick an icon") });
     current.append(toggle);
     const gridEl = make("div", { className: "icon-grid", hidden: true });
-    const none = make("button", { type: "button", textContent: "None", title: "No icon" });
+    const none = make("button", { type: "button", textContent: tr("None"), title: tr("No icon") });
     none.addEventListener("click", change(() => { delete b.icon; }));
     gridEl.append(none);
     for (const name of Object.keys(window.DECK_ICONS).filter((n) => n !== "default")) {
@@ -457,12 +460,12 @@
     }
     toggle.addEventListener("click", () => { gridEl.hidden = !gridEl.hidden; });
     iconBox.append(current, gridEl);
-    side.append(field("Icon", iconBox));
+    side.append(field(tr("Icon"), iconBox));
 
     const anim = make("select");
-    for (const a of ANIMS) anim.append(make("option", { value: a, textContent: a || "Automatic", selected: (b.anim || "") === a }));
+    for (const a of ANIMS) anim.append(make("option", { value: a, textContent: a || tr("Automatic"), selected: (b.anim || "") === a }));
     anim.addEventListener("change", change(() => { if (anim.value) b.anim = anim.value; else delete b.anim; }));
-    const tryIt = make("button", { type: "button", textContent: "Try it" });
+    const tryIt = make("button", { type: "button", textContent: tr("Try it") });
     tryIt.addEventListener("click", () => {
       const fx = fxOf.get(b.id), el = elementOf.get(b.id);
       if (!fx || !el) return;
@@ -472,17 +475,17 @@
     });
     const animRow = make("div", { className: "row" });
     animRow.append(anim, tryIt);
-    side.append(field("Press animation", animRow));
+    side.append(field(tr("Press animation"), animRow));
 
     // Voice.
     const voiceOn = make("label", { className: "check" });
     const vcb = make("input", { type: "checkbox", checked: b.voice !== false });
     vcb.addEventListener("change", change(() => { if (vcb.checked) delete b.voice; else b.voice = false; }));
-    voiceOn.append(vcb, make("span", { textContent: "Responds to voice commands" }));
+    voiceOn.append(vcb, make("span", { textContent: tr("Responds to voice commands") }));
     const voiceBox = make("div");
     voiceBox.append(voiceOn);
     if (b.voice !== false) {
-      const phrases = make("textarea", { value: (Array.isArray(b.voice) ? b.voice : []).join("\n"), placeholder: "One phrase per line, e.g. gear up" });
+      const phrases = make("textarea", { value: (Array.isArray(b.voice) ? b.voice : []).join("\n"), placeholder: tr("One phrase per line, e.g. gear up") });
       let snapped = false;
       phrases.addEventListener("focus", () => { snapped = false; });
       phrases.addEventListener("input", () => {
@@ -491,34 +494,34 @@
         if (list.length) b.voice = list; else delete b.voice;
       });
       phrases.addEventListener("change", renderProps);
-      voiceBox.append(phrases, make("div", { className: "hint", textContent: `Its label ("${spoken(b.label)}") always works too.` }));
+      voiceBox.append(phrases, make("div", { className: "hint", textContent: tr("Its label (\"{0}\") always works too.", spoken(b.label)) }));
       const clashes = [];
       const mine = phrasesOf(b), myKeys = effectiveKeys(b);
       eachButton((o) => {
         if (o === b || effectiveKeys(o) === myKeys) return;
         for (const p of phrasesOf(o)) if (mine.includes(p)) clashes.push(`"${p}" (${o.label})`);
       });
-      if (clashes.length) voiceBox.append(make("div", { className: "warn", textContent: `Also used by other buttons, so voice ignores: ${clashes.join(", ")}` }));
+      if (clashes.length) voiceBox.append(make("div", { className: "warn", textContent: tr("Also used by other buttons, so voice ignores: {0}", clashes.join(", ")) }));
     }
-    side.append(field("Voice", voiceBox));
+    side.append(field(tr("Voice"), voiceBox));
 
     // Position.
     if (typeof b.x === "number") {
       const row = make("div", { className: "row" });
       for (const k of ["x", "y", "w", "h"]) {
-        const n = make("input", { type: "number", value: b[k], title: { x: "Left", y: "Top", w: "Width", h: "Height" }[k] });
+        const n = make("input", { type: "number", value: b[k], title: tr({ x: "Left", y: "Top", w: "Width", h: "Height" }[k]) });
         n.addEventListener("change", change(() => { b[k] = Math.max(k === "w" || k === "h" ? 24 : -2000, Math.round(Number(n.value) || 0)); }));
         row.append(n);
       }
-      side.append(field("Left, top, width, height", row, "In layout pixels. You can also drag in the preview."));
+      side.append(field(tr("Left, top, width, height"), row, tr("In layout pixels. You can also drag in the preview.")));
     } else {
       const row = make("div", { className: "row" });
-      const earlier = make("button", { type: "button", textContent: "◀ Earlier" });
-      const later = make("button", { type: "button", textContent: "Later ▶" });
+      const earlier = make("button", { type: "button", textContent: tr("◀ Earlier") });
+      const later = make("button", { type: "button", textContent: tr("Later ▶") });
       earlier.addEventListener("click", () => shift(-1));
       later.addEventListener("click", () => shift(1));
       row.append(earlier, later);
-      side.append(field("Place in its grid", row));
+      side.append(field(tr("Place in its grid"), row));
     }
   }
 
@@ -526,13 +529,21 @@
 
   const kindOf = (l) => (l.canvas && l.canvas[1] < 500 ? "phone" : "tablet");
 
+  // The window title and the "Use on" tick, again after a language change.
+  let titleName = "";
+  function showTitle(name) {
+    if (name !== undefined) titleName = name;
+    $("useLabel").textContent = tr(layout && kindOf(layout) === "phone" ? "Use on phones" : "Use on tablets");
+    document.title = titleName ? tr("{0} - Tablet Deck X layout editor", titleName) : tr("Tablet Deck X layout editor");
+  }
+
   function fillLayoutList(current) {
     const select = $("layoutSelect");
     select.innerHTML = "";
     for (const l of info.layouts) {
-      const tags = [l.custom ? "yours" : "built-in", l.active ? `in use on ${l.active}s` : ""].filter(Boolean).join(", ");
+      const tags = [tr(l.custom ? "yours" : "built-in"), l.active ? tr(`in use on ${l.active}s`) : ""].filter(Boolean).join(", ");
       const o = make("option", { value: l.file, textContent: `${l.name} (${tags})`, selected: l.file === current });
-      if (!l.canvas) { o.disabled = true; o.textContent += " - can't be edited here yet"; }
+      if (!l.canvas) { o.disabled = true; o.textContent += ` - ${tr("can't be edited here yet")}`; }
       select.append(o);
     }
   }
@@ -542,7 +553,7 @@
   }
 
   function open(nextFile) {
-    if (dirty && !confirm("Discard your unsaved changes?")) { $("layoutSelect").value = file; return; }
+    if (dirty && !confirm(tr("Discard your unsaved changes?"))) { $("layoutSelect").value = file; return; }
     fetch(api(`layout?file=${encodeURIComponent(nextFile)}`))
       .then((r) => r.json().then((data) => (r.ok ? data : Promise.reject(data.error))))
       .then((data) => {
@@ -555,14 +566,13 @@
         selectedId = null;
         const base = file.replace(/^layouts\//, "").replace(/\.json$/, "");
         $("saveName").value = layout.custom ? base : `my-${base}`;
-        $("useLabel").textContent = kindOf(layout) === "phone" ? "Use on phones" : "Use on tablets";
-        document.title = `${layout.name || base} - Tablet Deck X layout editor`;
+        showTitle(layout.name || base);
         fitStage();
         $("canvas").innerHTML = "";
         deck = window.renderCanvas(layout, D);
         renderProps();
       })
-      .catch((err) => status(`Couldn't open the layout: ${err}`, true));
+      .catch((err) => status(tr("Couldn't open the layout: {0}", err), true));
   }
 
   // The layout as saved: "_scAction" only remembers an unticked "Follow game keybind"
@@ -581,7 +591,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    status(`Exported as ${name}.json. Send that file to share the layout.`);
+    status(tr("Exported as {0}. Send that file to share the layout.", `${name}.json`));
   }
 
   // A free name for an imported layout: the file's own, with -2, -3... if it's taken.
@@ -595,13 +605,13 @@
 
   function importLayout(picked) {
     if (!picked) return;
-    if (dirty && !confirm("Discard your unsaved changes?")) return;
-    if (picked.size > 4e6) { status("That file is too big to be a layout.", true); return; }
+    if (dirty && !confirm(tr("Discard your unsaved changes?"))) return;
+    if (picked.size > 4e6) { status(tr("That file is too big to be a layout."), true); return; }
     picked.text().then((text) => {
       let data;
-      try { data = JSON.parse(text); } catch { status("That file isn't a layout (it isn't JSON).", true); return; }
+      try { data = JSON.parse(text); } catch { status(tr("That file isn't a layout (it isn't JSON)."), true); return; }
       if (!data || typeof data !== "object" || !Array.isArray(data.canvas) || !data.panels) {
-        status("That file isn't a layout this editor can open (it needs a HUD-style layout).", true);
+        status(tr("That file isn't a layout this editor can open (it needs a HUD-style layout)."), true);
         return;
       }
       delete data.custom;
@@ -612,8 +622,7 @@
       selectedId = null;
       $("saveName").value = freeName(picked.name);
       $("useIt").checked = false;
-      $("useLabel").textContent = kindOf(layout) === "phone" ? "Use on phones" : "Use on tablets";
-      document.title = `${layout.name || picked.name} - Tablet Deck X layout editor`;
+      showTitle(layout.name || picked.name);
       fitStage();
       $("canvas").innerHTML = "";
       deck = window.renderCanvas(layout, D);
@@ -621,14 +630,14 @@
       dirty = false;
       markDirty();
       // An imported layout presses whatever keys it says; look before saving.
-      status(`Opened ${picked.name}, not saved yet. Check its buttons and keys, then Save to add it to your layouts.`);
-    }).catch((err) => status(`Couldn't read that file: ${err}`, true));
+      status(tr("Opened {0}, not saved yet. Check its buttons and keys, then Save to add it to your layouts.", picked.name));
+    }).catch((err) => status(tr("Couldn't read that file: {0}", err), true));
   }
 
   function save() {
     if (!layout) return;
     const name = $("saveName").value.trim().toLowerCase();
-    if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(name)) { status("Use letters, numbers and dashes for the name.", true); $("saveName").focus(); return; }
+    if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(name)) { status(tr("Use letters, numbers and dashes for the name."), true); $("saveName").focus(); return; }
     const clean = cleaned();
     clean.name = layout.custom || !layout.name ? layout.name : `${layout.name} (mine)`;
     fetch(api("save"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, layout: clean, use: $("useIt").checked }) })
@@ -637,11 +646,29 @@
         dirty = false;
         layout.custom = true;
         layout.name = clean.name;
-        status(data.active ? `Saved as ${data.file}. ${kindOf(layout) === "phone" ? "Phones" : "Tablets"} now use it and reload by themselves.` : `Saved as ${data.file}.`);
+        status(data.active ? tr(kindOf(layout) === "phone" ? "Saved as {0}. Phones now use it and reload by themselves." : "Saved as {0}. Tablets now use it and reload by themselves.", data.file) : tr("Saved as {0}.", data.file));
         return loadInfo().then((i) => { info = i; file = data.file; fillLayoutList(file); });
       })
-      .catch((err) => status(`Not saved: ${err}`, true));
+      .catch((err) => status(tr("Not saved: {0}", err), true));
   }
+
+  // ---------- language ----------
+
+  // The same saved choice as the deck in this browser. Switching redraws in place, so
+  // unsaved edits and the selection stay.
+  const langPick = $("edLang");
+  for (const [code, name] of window.DeckI18n.languages) langPick.append(make("option", { value: code, textContent: name }));
+  langPick.value = window.DeckI18n.lang;
+  langPick.onchange = () => {
+    window.DeckI18n.set(langPick.value);
+    window.DeckI18n.apply();
+    showTitle();
+    if (info) { fillLayoutList(file); if (!file) $("layoutSelect").value = ""; }
+    if ($("edSel")) $("edSel").remove(); // its tooltip is made once
+    if (layout) { redraw(); renderProps(); }
+  };
+  window.DeckI18n.apply();
+  showTitle();
 
   $("layoutSelect").addEventListener("change", (e) => open(e.target.value));
   $("addBtn").onclick = add;
@@ -660,12 +687,12 @@
       const wanted = new URLSearchParams(location.search).get("file");
       const start = (wanted && info.layouts.find((l) => l.file === wanted && l.canvas))
         || info.layouts.find((l) => l.active === "tablet" && l.canvas) || info.layouts.find((l) => l.canvas);
-      if (!start) { status("No layouts to edit.", true); return; }
+      if (!start) { status(tr("No layouts to edit."), true); return; }
       fillLayoutList(start.file);
       open(start.file);
     })
     .catch((err) => {
-      $("props").innerHTML = `<div class="help"><h2>Can't open the editor</h2><p></p></div>`;
-      $("props").querySelector("p").textContent = String(err || "The PC didn't answer.");
+      $("props").innerHTML = `<div class="help"><h2>${tr("Can't open the editor")}</h2><p></p></div>`;
+      $("props").querySelector("p").textContent = String(err || tr("The PC didn't answer."));
     });
 })();

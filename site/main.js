@@ -1,6 +1,8 @@
 // Tablet Deck X website: the deck's own icons on the feature cards, and download buttons
 // that point straight at the latest installer with its version, date and size.
 (() => {
+  // The Hungarian page (hu/) shares this script; it's the only other language so far.
+  const hu = document.documentElement.lang === "hu";
   for (const el of document.querySelectorAll(".js-icon")) {
     if (window.deckIcon) el.innerHTML = window.deckIcon(el.dataset.icon);
   }
@@ -17,8 +19,10 @@
       // can't be misread as day/month or month/day.
       // On phones the line wraps; "Windows 10 and 11" stays together on the second line.
       const date = release.published_at
-        ? ` · ${new Date(release.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "";
-      for (const s of document.querySelectorAll(".js-version")) s.textContent = `Version ${release.tag_name.replace(/^v/, "")}${date} · ${mb} MB · ${"Windows 10 and 11".replace(/ /g, "\u00a0")}`;
+        ? ` · ${new Date(release.published_at).toLocaleDateString(hu ? "hu-HU" : "en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "";
+      const version = release.tag_name.replace(/^v/, "");
+      const windows = (hu ? "Windows 10 és 11" : "Windows 10 and 11").replace(/ /g, "\u00a0");
+      for (const s of document.querySelectorAll(".js-version")) s.textContent = `${hu ? "Verzió" : "Version"} ${version}${date} · ${mb} MB · ${windows}`;
     })
     .catch(() => {});
 })();

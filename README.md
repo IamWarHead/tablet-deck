@@ -53,7 +53,7 @@
 ### 🛸 A HUD for your tablet
 Landing, power management, quantum, operator modes, shields, targeting,
 salvage, mining, doors, emotes and more, on a two-half HUD that pages through
-panels. Phones get their own layout. In English, Español, Français or Deutsch.
+panels. Phones get their own layout. In English, Español, Français, Deutsch or Magyar.
 With Star Citizen's Game Telemetry on, lit buttons follow the game itself.
 
 </td>
@@ -446,13 +446,15 @@ in **Deck settings**. Each tablet remembers its own. Under **Display**:
 
 ### Languages
 
-The deck and the app window come in **English, Español, Français and Deutsch**.
+The deck and the app window come in **English, Español, Français, Deutsch and
+Magyar**. The layout editor, the installer and the website also come in Magyar.
 
 - **On the tablet:** pick it under **Layout → Language** in **Deck settings**. Each
   tablet and phone starts in its own language (if it's one of these) and
   remembers its choice.
 - **In the window:** it follows Windows' display language; choose another under
   **Language** in **Settings**.
+- **In the layout editor:** pick it in the editor's toolbar.
 
 Button labels, panel titles, status words and the deck's messages are
 translated. Some things stay as they are: Star Citizen's own terms (Quantum,

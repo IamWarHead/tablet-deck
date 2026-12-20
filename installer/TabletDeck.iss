@@ -1,4 +1,4 @@
-; Tablet Deck X installer, for Inno Setup 6. Build it with `npm run build`
+﻿; Tablet Deck X installer, for Inno Setup 6. Build it with `npm run build`
 ; (scripts/build.js), which passes AppVersion, FileVersion and BuildDir.
 
 #ifndef AppVersion
@@ -43,6 +43,8 @@ UninstallDisplayName={#AppName}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
+; Hungarian Windows gets Hungarian; the language list only shows when Windows' language is neither.
+ShowLanguageDialog=auto
 RestartApplications=no
 ; ---- Code signing ----
 ; scripts/build.js writes build\sign.iss (SignTool=... and SignedUninstaller=yes) only
@@ -53,13 +55,27 @@ RestartApplications=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "hungarian"; MessagesFile: "compiler:Languages\Hungarian.isl"
 
 [Messages]
-WelcomeLabel2=This will install [name/ver] on your computer.%n%nTablet Deck X turns a tablet or phone on your home network into a touch control panel for Star Citizen.%n%nFan project. Not affiliated with or endorsed by Cloud Imperium Games.
+english.WelcomeLabel2=This will install [name/ver] on your computer.%n%nTablet Deck X turns a tablet or phone on your home network into a touch control panel for Star Citizen.%n%nFan project. Not affiliated with or endorsed by Cloud Imperium Games.
+hungarian.WelcomeLabel2=A telepítő a(z) [name/ver] programot telepíti a számítógépére.%n%nA Tablet Deck X az otthoni hálózaton lévő tabletet vagy telefont érintős vezérlőpanellé alakítja a Star Citizen játékhoz.%n%nRajongói projekt. Nem áll kapcsolatban a Cloud Imperium Games céggel, és az nem is támogatja.
+
+[CustomMessages]
+english.KeybindTask=Install the Star Citizen keybind profile (Tablet Deck Keyboard)
+hungarian.KeybindTask=A Star Citizen billentyűprofil telepítése (Tablet Deck Keyboard)
+english.KeybindNoGame=%1 (Star Citizen not found)
+hungarian.KeybindNoGame=%1 (a Star Citizen nem található)
+english.KeybindInto=%1 (into %2)
+hungarian.KeybindInto=%1 (ide: %2)
+english.FirewallStatus=Allowing Tablet Deck X through Windows Firewall on private networks...
+hungarian.FirewallStatus=A Tablet Deck X engedélyezése a Windows tűzfalon a magánhálózatokon...
+english.DeleteSettings=Also delete your Tablet Deck X settings (pairing code, port and any layouts you added)?
+hungarian.DeleteSettings=A Tablet Deck X beállításait is törli (párosítási kód, port és a hozzáadott elrendezések)?
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "scprofile"; Description: "Install the Star Citizen keybind profile (Tablet Deck Keyboard)"; GroupDescription: "Star Citizen:"
+Name: "scprofile"; Description: "{cm:KeybindTask}"; GroupDescription: "Star Citizen:"
 
 [Files]
 Source: "{#BuildDir}\app\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -71,6 +87,11 @@ Source: "{#BuildDir}\app\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: igno
 ; The copy in the game folder stays on uninstall: the player may have it loaded in-game.
 Source: "{#BuildDir}\app\keybinds\TabletDeck-StarCitizen.xml"; DestDir: "{code:MappingsDir}"; Tasks: scprofile; Check: HasStarCitizen; Flags: ignoreversion uninsneveruninstall
 
+[InstallDelete]
+; Shortcuts from before the app was renamed to Tablet Deck X.
+Type: files; Name: "{autoprograms}\Tablet Deck.lnk"
+Type: files; Name: "{autodesktop}\Tablet Deck.lnk"
+
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon
@@ -79,7 +100,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app
 ; Let tablets reach the server on private (home) networks only, so Windows doesn't ask.
 ; Deleting first keeps reinstalls and upgrades from adding a second rule.
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#FirewallRule}"""; Flags: runhidden
-Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#FirewallRule}"" dir=in action=allow program=""{app}\{#ServerExe}"" enable=yes profile=private"; Flags: runhidden; StatusMsg: "Allowing Tablet Deck X through Windows Firewall on private networks..."
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#FirewallRule}"" dir=in action=allow program=""{app}\{#ServerExe}"" enable=yes profile=private"; Flags: runhidden; StatusMsg: "{cm:FirewallStatus}"
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: postinstall nowait skipifsilent runasoriginaluser
 ; An update started from the app's Update now button runs quietly with /RELAUNCH=1: start it again.
 Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: UpdatingFromApp
@@ -181,15 +202,15 @@ begin
   for I := 0 to WizardForm.TasksList.Items.Count - 1 do
   begin
     Caption := WizardForm.TasksList.ItemCaption[I];
-    if Pos('keybind profile', Caption) > 0 then
+    if Caption = CustomMessage('KeybindTask') then
     begin
       if StarCitizenDir = '' then
       begin
         WizardForm.TasksList.Checked[I] := False;
         WizardForm.TasksList.ItemEnabled[I] := False;
-        WizardForm.TasksList.ItemCaption[I] := Caption + ' (Star Citizen not found)';
+        WizardForm.TasksList.ItemCaption[I] := FmtMessage(CustomMessage('KeybindNoGame'), [Caption]);
       end else
-        WizardForm.TasksList.ItemCaption[I] := Caption + ' (into ' + StarCitizenDir + ')';
+        WizardForm.TasksList.ItemCaption[I] := FmtMessage(CustomMessage('KeybindInto'), [Caption, StarCitizenDir]);
     end;
   end;
 end;
@@ -212,7 +233,7 @@ begin
   begin
     Settings := ExpandConstant('{userappdata}\TabletDeck');
     if DirExists(Settings) and not UninstallSilent and
-       (MsgBox('Also delete your Tablet Deck X settings (pairing code, port and any layouts you added)?' + #13#10#13#10 + Settings,
+       (MsgBox(CustomMessage('DeleteSettings') + #13#10#13#10 + Settings,
                mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
       DelTree(Settings, True, True, True);
   end;
