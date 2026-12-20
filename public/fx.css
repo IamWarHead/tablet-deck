@@ -17,6 +17,9 @@
 .key > .fx-state { left: auto; right: 14px; bottom: auto; top: 14px; font-size: 10px; }
 .fx-on > .fx-state, .fx-charging > .fx-state, .fx-arming > .fx-state, .fx-locked > .fx-state { color: var(--c); }
 .fx-on { border-color: var(--c) !important; box-shadow: inset 0 0 0 1px var(--c), 0 0 22px -8px var(--c) !important; }
+/* Lit from a guess while live game data confirms other buttons: dashed, no glow. */
+.fx-on.fx-guess { border-style: dashed !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent) !important; }
+.fx-on.fx-guess > .fx-state { opacity: .65; }
 
 /* shared flash + kick */
 .fx-flash {

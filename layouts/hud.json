@@ -100,8 +100,8 @@
       "title": "Flight Assist",
       "elements": [
         { "type": "grid", "x": 0, "y": 8, "w": 480, "h": 604, "cols": 3, "buttons": [
-          { "id": "fa-scm", "icon": "speed", "label": "Master: SCM", "voice": ["scm mode", "combat mode"], "keys": "ralt+insert", "scAction": "v_master_mode_set_scm", "mode": "tap", "color": "green" },
-          { "id": "fa-nav", "anim": "streak", "icon": "quantum-mode", "label": "Master: NAV", "voice": ["nav mode", "navigation mode"], "keys": "ralt+np_period", "scAction": "v_master_mode_set_nav", "mode": "tap", "color": "blue" },
+          { "id": "fa-scm", "icon": "speed", "label": "Master: SCM", "state": {"group": "master-scm", "set": true, "guess": false, "on": "ACTIVE"}, "voice": ["scm mode", "combat mode"], "keys": "ralt+insert", "scAction": "v_master_mode_set_scm", "mode": "tap", "color": "green" },
+          { "id": "fa-nav", "anim": "streak", "icon": "quantum-mode", "label": "Master: NAV", "state": {"group": "master-nav", "set": true, "guess": false, "on": "ACTIVE"}, "voice": ["nav mode", "navigation mode"], "keys": "ralt+np_period", "scAction": "v_master_mode_set_nav", "mode": "tap", "color": "blue" },
           { "id": "fa-limiter", "icon": "speed", "label": "Speed Limiter", "state": {"group": "speed-limiter"}, "voice": ["speed limiter on", "speed limiter off", "toggle speed limiter"], "keys": "lalt+minus", "scAction": "v_ifcs_toggle_speed_limiter", "mode": "tap" },
           { "id": "fa-limiter-reset", "icon": "power-reset", "label": "Reset Limit", "voice": ["reset speed limit", "reset speed limiter"], "keys": "lalt+s", "scAction": "v_ifcs_speed_limiter_reset_scm", "mode": "tap" },
           { "id": "fa-range-up", "anim": "streak", "icon": "chev-up", "label": "Speed Range +", "voice": ["increase speed range"], "keys": "lalt+y", "scAction": "v_speed_range_up", "mode": "tap" },

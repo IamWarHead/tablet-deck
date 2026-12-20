@@ -271,6 +271,11 @@ function prepareLayout(layout) {
       if (node.scAction && overrides[node.scAction]) node.keys = overrides[node.scAction];
       node.scancodes = parseCombo(node.keys);
       if (buttons.has(node.id)) throw new Error(`Duplicate button id "${node.id}"`);
+      const s = node.state;
+      if (s && typeof s.group === "string" && typeof s.bind === "string") {
+        layoutBinds.set(s.group, [s.bind, s.is === undefined ? undefined : [].concat(s.is)]);
+      }
+      if (s && typeof s.group === "string" && s.guess === false) liveOnlyGroups.add(s.group);
       buttons.set(node.id, node);
     }
     for (const v of Object.values(node)) if (v && typeof v === "object") collect(v);
@@ -437,13 +442,20 @@ function report(btn, kind, extra = {}) {
 
 // Buttons with a "state" switch something on or off in the game (doors open, gear down,
 // lights on). The state is kept here, per group, so every tablet, voice commands and
-// redrawn panels agree; buttons light up while their group is on. "set": true or false
-// sets it (Open/Close Doors), otherwise a press flips it. The deck can't see the game, so
-// this is only what Tablet Deck pressed: it starts all off, and tablets can reset it.
+// redrawn panels agree; buttons light up while their group is on.
+// Without live game data it's a guess from what Tablet Deck pressed: "set": true or false
+// sets it (Open/Close Doors), otherwise a press flips it; it starts all off, and tablets
+// can reset it. While the game's telemetry says how a group is (liveGroups), that wins and
+// presses don't change it. "guess": false groups (master mode) only light from the game.
 const buttonStates = new Map(); // group -> true while on
+const liveGroups = new Set();   // groups the game's telemetry currently confirms
+// Groups live game data can confirm: telemetry.js's built-in ones, plus layouts' own
+// "state": { "group", "bind": field, "is": value or [values] }.
+const layoutBinds = new Map();
+const liveOnlyGroups = new Set(); // "guess": false groups, dark whenever the game doesn't say
 function applyState(btn) {
   const s = btn.state;
-  if (!s || typeof s.group !== "string") return;
+  if (!s || typeof s.group !== "string" || s.guess === false || liveGroups.has(s.group)) return;
   const on = typeof s.set === "boolean" ? s.set : !buttonStates.get(s.group);
   if (on) buttonStates.set(s.group, true); else buttonStates.delete(s.group);
   for (const c of tablets) c.send({ t: "state", group: s.group, on });
@@ -483,12 +495,43 @@ function onTelemetryStatus(state, detail) {
   console.log(`Live game data: ${TELEMETRY_TEXT[state] || state}${state === "error" && detail ? ` (${detail})` : ""}`);
   ui({ t: "telemetry", state });
   for (const c of tablets) c.send({ t: "telemetry", state });
-  if (wasLive && state !== "live") { telemetryValues = {}; sendTelemetryValues(); }
+  if (wasLive && state !== "live") { telemetryValues = {}; sendTelemetryValues(); updateLiveStates(); }
 }
 
 function onTelemetryFrame(frame) {
   telemetryValues = telemetry.flatten(frame);
-  for (const e of frame.events?.events || []) for (const c of tablets) c.send({ t: "ev", type: e.type });
+  updateLiveStates();
+  for (const e of frame.events?.events || []) {
+    for (const c of tablets) c.send({ t: "ev", type: e.type });
+    // A new character has a new ship, so guessed lights from before can't be right.
+    if (e.type === "ACTOR_SPAWN" || e.type === "ACTOR_RESPAWN") clearGuesses();
+  }
+}
+
+// Lights each bound group from the latest frame. A group the game doesn't report (no
+// vehicle, a ship without VTOL) goes back to the guess, which keeps its last live value.
+function updateLiveStates() {
+  for (const [group, bind] of new Map([...Object.entries(telemetry.GROUPS), ...layoutBinds])) {
+    const on = telemetry.groupOn(telemetryValues, bind);
+    if (on === undefined) {
+      if (!liveGroups.delete(group)) continue;
+      if (liveOnlyGroups.has(group)) buttonStates.delete(group);
+      for (const c of tablets) c.send({ t: "state", group, on: Boolean(buttonStates.get(group)), live: false });
+      continue;
+    }
+    if (liveGroups.has(group) && Boolean(buttonStates.get(group)) === on) continue;
+    liveGroups.add(group);
+    if (on) buttonStates.set(group, true); else buttonStates.delete(group);
+    for (const c of tablets) c.send({ t: "state", group, on, live: true });
+  }
+}
+
+function clearGuesses() {
+  for (const group of [...buttonStates.keys()]) {
+    if (liveGroups.has(group)) continue;
+    buttonStates.delete(group);
+    for (const c of tablets) c.send({ t: "state", group, on: false, live: false });
+  }
 }
 
 // Each tablet gets only the fields its layout shows ("field" on an element), and only when
@@ -956,7 +999,7 @@ server.on("upgrade", (req, socket) => {
     fields: layoutFields(layout), sent: {}, // live game data it shows, and what it was last sent
   };
   tablets.add(client);
-  client.send({ t: "hello", voice: Boolean(config.voice), voiceStatus: tabletVoice, states: Object.fromEntries(buttonStates), telemetry: telemetryState });
+  client.send({ t: "hello", voice: Boolean(config.voice), voiceStatus: tabletVoice, states: Object.fromEntries(buttonStates), live: [...liveGroups], telemetry: telemetryState });
 
   const held = new Map(); // button id -> { sc } currently pressed by this tablet
   let lastSeen = Date.now();
@@ -996,8 +1039,9 @@ server.on("upgrade", (req, socket) => {
     }
     if (msg.t === "open") { openLink(msg.index, client); return; }
     if (msg.t === "reset-states") {
-      buttonStates.clear();
-      for (const c of tablets) c.send({ t: "states", states: {} });
+      // Only the guesses: what the game reports stays.
+      for (const group of [...buttonStates.keys()]) if (!liveGroups.has(group)) buttonStates.delete(group);
+      for (const c of tablets) c.send({ t: "states", states: Object.fromEntries(buttonStates), live: [...liveGroups] });
       return;
     }
     const btn = buttons.get(msg.id);

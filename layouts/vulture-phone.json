@@ -1517,6 +1517,12 @@
               "id": "fa-scm",
               "icon": "speed",
               "label": "Master: SCM",
+              "state": {
+                "group": "master-scm",
+                "set": true,
+                "guess": false,
+                "on": "ACTIVE"
+              },
               "voice": [
                 "scm mode",
                 "combat mode"
@@ -1531,6 +1537,12 @@
               "anim": "streak",
               "icon": "quantum-mode",
               "label": "Master: NAV",
+              "state": {
+                "group": "master-nav",
+                "set": true,
+                "guess": false,
+                "on": "ACTIVE"
+              },
               "voice": [
                 "nav mode",
                 "navigation mode"

@@ -54,6 +54,7 @@
 Landing, power management, quantum, operator modes, shields, targeting,
 salvage, mining, doors, emotes and more, on a two-half HUD that pages through
 panels. Phones get their own layout. In English, Español, Français or Deutsch.
+With Star Citizen's Game Telemetry on, lit buttons follow the game itself.
 
 </td>
 <td width="50%" valign="top">
@@ -313,10 +314,48 @@ DEPLOYED, and the power toggles, lights, VTOL, flight ready, speed limiter, ESP,
 G-safety and door locks light up while they're on. Every tablet shows the same,
 voice commands count too, and a press the focus check skips changes nothing.
 
-Tablet Deck can't see the game, so the lights only follow what Tablet Deck
-pressed. If you use the keyboard, the game changes something by itself, or you
-respawn, they can be wrong: **Reset button lights** under **Display** in Deck
-settings turns them all off. They also start off whenever Tablet Deck starts.
+With [live game data](#live-game-data) on, the game itself says what's on:
+landing gear, VTOL, power, weapons, engines and shields, speed limiter, ESP,
+G-safety, lights, doors and door locks, and the **Master: SCM** and **Master:
+NAV** buttons (which only light from the game). Change something with your
+keyboard or HOTAS and the deck follows.
+
+Without it, Tablet Deck can't see the game, so the lights only follow what
+Tablet Deck pressed. If you use the keyboard, the game changes something by
+itself, or you respawn, they can be wrong: **Reset button lights** under
+**Display** in Deck settings turns them off. They also start off whenever
+Tablet Deck starts. While live game data is on, the few lights the game doesn't
+report (such as **Flight Ready**) are still guesses and show with a dashed
+outline, and a respawn clears them.
+
+### Live game data
+
+Star Citizen can share live game data with tools on the same PC (its **Game
+Telemetry** service). Tablet Deck uses it to light buttons from the game's real
+state. It only reads: it never presses anything because of what the game
+reports, and buttons still press keys the usual way.
+
+1. In Star Citizen, open **Options → Comms, FOIP, VR & Head Tracking**, scroll
+   to the end and set **Game Telemetry** to **Yes**.
+2. Click **Game Telemetry Passphrase** to copy the passphrase.
+3. Open the Settings folder (the window's **Settings folder** button) and paste
+   it into `config.json` as `"telemetryPassphrase": "<the passphrase>"`, then
+   restart Tablet Deck.
+
+The window's log shows `Live game data: connected`, and the tablet shows
+**Connected · Live game data** at the top. It connects by itself whenever the
+game runs; until then the log says it's waiting. If you click **Regenerate**
+in the game, paste the new passphrase.
+
+- **Leave Local Services Access on Local Only.** Tablet Deck reads the game on
+  this PC (`127.0.0.1:2942`); the game's service isn't encrypted, so it
+  shouldn't be open to the network.
+- The passphrase stays in `config.json` on the PC: it's never sent to tablets or
+  written to the log. Tablets get only the values their layout uses, over the
+  same paired connection as the buttons. Nothing is stored or sent anywhere
+  else.
+- The game decides what it reports, and that can change with a patch. What it
+  doesn't report falls back to the lights you pressed.
 
 ### Open websites on the PC
 
@@ -396,9 +435,9 @@ in **Deck settings**. Each tablet remembers its own. Under **Display**:
 - **Large text** makes labels bigger and bolder, easier to read at a glance.
 - **High contrast** turns any theme black and white with strong colours, plain
   fonts and no glows.
-- **Button lights** can be turned off. The deck can't read the game, so lit
-  buttons only follow your taps; if you also use your keyboard or HOTAS, they can
-  drift out of sync. **Reset button lights** clears them while they're on.
+- **Button lights** can be turned off. Without [live game data](#live-game-data),
+  lit buttons only follow your taps; if you also use your keyboard or HOTAS,
+  they can drift out of sync. **Reset button lights** clears the guessed ones.
 
 <p align="center">
   <img src="docs/themes.jpg" alt="The deck in all 12 manufacturer themes" width="100%">
@@ -447,6 +486,8 @@ Uninstalling keeps them unless you choose to delete them.
 | `pttKey`, `pttKeyName`, `pttMode`, `pttSound` | push-to-talk key on the PC (Windows key code, `0` = none), its name, `hold` or `toggle`, and the sound | none, `hold`, `true` |
 | `links` | websites the tablet can open on the PC: `[{ "name": "UEX", "url": "https://..." }]`, https only, up to 12 | UEX, Erkul, SPViewer, SCMDB |
 | `host` | the address tablets should use (the QR code), when the automatic choice picks a VPN or virtual adapter; empty for automatic | automatic |
+| `telemetryPassphrase` | Star Citizen's Game Telemetry Passphrase, for [live game data](#live-game-data); empty turns it off | empty |
+| `telemetryPort` | the game's telemetry port (its `grpc.client.server.port`) | `2942` |
 
 File paths can be absolute, or relative: `layouts/my.json` is looked up in the
 settings folder first, then among the built-in files.
@@ -466,6 +507,7 @@ flowchart LR
     game["🚀 Star Citizen"]
 
     tablet -- "button press<br/>over Wi-Fi" --> server
+    game -. "live game data<br/>(optional, this PC only)" .-> server
     tablet -. "hold mic button" .-> server
     mic -.-> voice
     server <-. "listen / heard phrase" .-> voice
@@ -483,7 +525,9 @@ The tablet only shows the buttons; everything else happens on the PC. A press
 travels over your home network to Tablet Deck, which checks that Star Citizen is
 the window in front and has the key sender type the button's keys, like a
 second keyboard. One press per tap: no macros or automation, and nothing touches
-the game's files or memory.
+the game's files or memory. With [live game data](#live-game-data) on, the game
+also tells Tablet Deck what's on, so the buttons light up correctly; that only
+changes what the deck shows.
 
 ## Safety and privacy
 
@@ -498,6 +542,9 @@ the game's files or memory.
   blocked on networks Windows marks as public.
 - Held keys are released if the tablet disconnects or goes quiet for 5 seconds,
   and releasing a held button always goes through, so no key stays stuck.
+- [Live game data](#live-game-data) stays on the PC and your paired tablets.
+  Tablet Deck reads it from the game on this PC only, uses it only to show it,
+  and doesn't store it. The passphrase stays in `config.json`.
 - No accounts, ads or tracking. The only internet traffic is the update check
   (GitHub; you can turn it off) and the theme fonts the tablet loads from Google
   Fonts. See [CODE_SIGNING.md](CODE_SIGNING.md#privacy).

@@ -377,7 +377,7 @@
       else if (msg.t === "hello") {
         applyVoiceStatus(msg.voiceStatus || { state: msg.voice ? "ready" : "off" });
         telemetry.state = msg.telemetry || "off";
-        states = msg.states || {}; showStates(); refreshStatus();
+        states = msg.states || {}; live = new Set(msg.live || []); showStates(); refreshStatus();
       }
       else if (msg.t === "telemetry") { telemetry.state = msg.state; refreshStatus(); showStates(); }
       else if (msg.t === "tm") {
@@ -385,8 +385,12 @@
         telemetryEvent({ values: msg.v });
       }
       else if (msg.t === "ev") telemetryEvent({ event: msg.type });
-      else if (msg.t === "state") { states[msg.group] = msg.on; showStates(msg.group); }
-      else if (msg.t === "states") { states = msg.states || {}; showStates(); }
+      else if (msg.t === "state") {
+        states[msg.group] = msg.on;
+        if (msg.live) live.add(msg.group); else live.delete(msg.group);
+        showStates(msg.group);
+      }
+      else if (msg.t === "states") { states = msg.states || {}; live = new Set(msg.live || []); showStates(); }
       else if (msg.t === "voice-status") applyVoiceStatus(msg);
       else if (msg.t === "heard") toast(tr("Heard: {0}", msg.text || tr(msg.label)));
       else if (msg.t === "unheard") toast("Didn't catch that");
@@ -443,16 +447,23 @@
   // On/off state per group (doors open, gear down), kept by the PC so every tablet and
   // voice command agree. Buttons with a "state" light up while their group is on.
   let states = {};
+  // Groups the game itself confirms (live game data). While live data is on, the others are
+  // only Tablet Deck's guess from presses, and show as such ("fx-guess": a dashed outline).
+  let live = new Set();
   // With Button lights off (Deck settings), everything shows as off and stays that way.
   const lightsOn = () => !document.documentElement.hasAttribute("data-no-lights");
   function showStates(group) {
+    const guessing = telemetry.state === "live";
     for (const el of document.querySelectorAll("[data-state-group]")) {
-      if (group === undefined || el.dataset.stateGroup === group) el._showState(lightsOn() && Boolean(states[el.dataset.stateGroup]), group !== undefined && lightsOn());
+      if (group !== undefined && el.dataset.stateGroup !== group) continue;
+      el._showState(lightsOn() && Boolean(states[el.dataset.stateGroup]), group !== undefined && lightsOn());
+      el.classList.toggle("fx-guess", guessing && !live.has(el.dataset.stateGroup));
     }
   }
   // Demo mode has no PC, so presses change the state here, the way server.js does.
   function demoState(btn) {
     const s = btn.state;
+    if (s.guess === false) return;
     states[s.group] = typeof s.set === "boolean" ? s.set : !states[s.group];
     showStates(s.group);
   }
