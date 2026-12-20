@@ -302,7 +302,7 @@
     "Salvage Mode": ["Modo recuperación", "Mode récupération", "Bergungsmodus", "Roncsmentő mód"],
     "Scan Mode": ["Modo escaneo", "Mode scan", "Scanmodus", "Szkennelő mód"],
     "Scanning": ["Escaneo", "Scan", "Scannen", "Szkennelés"],
-    "Self-D": ["Autodest.", "Autodest.", "Selbstzerst.", "Ön\u00ADrombolás"],
+    "Self-D": ["Autodest.", "Autodest.", "Selbstzerst.", "Ön\u00ADmegsemm."],
     "Shields +": ["Escudos +", "Boucliers +", "Schilde +", "Pajzsok +"],
     "Shields −": ["Escudos −", "Boucliers −", "Schilde −", "Pajzsok −"],
     "Shields Back": ["Escudos atrás", "Boucliers arrière", "Schilde hinten", "Hátsó pajzs"],
