@@ -1,12 +1,12 @@
 # Agent guidelines
 
 Instructions for AI coding agents (and a quick start for human contributors)
-working on Tablet Deck. Read this first, then
+working on Tablet Deck X. Read this first, then
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the details it points to.
 
 ## What the project is
 
-Tablet Deck turns a tablet or phone into a HUD-style control deck for Star
+Tablet Deck X turns a tablet or phone into a HUD-style control deck for Star
 Citizen. The deck runs in the tablet's browser; every button press travels over
 the home network to a small server on the gaming PC, which presses the real keys
 with Windows' `SendInput`. Optionally, the server also reads live game data from
@@ -28,7 +28,7 @@ endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
 
 ## Ground rules
 
-These keep Tablet Deck safe to run next to an online game. Don't change them
+These keep Tablet Deck X safe to run next to an online game. Don't change them
 without the owner's explicit agreement:
 
 - **One press per tap.** A button presses its key or key combo once. No macros,
@@ -48,7 +48,7 @@ without the owner's explicit agreement:
   `config.json` and is never sent to tablets, logged or committed. Tablets get
   only the fields their layout uses, over the paired WebSocket. Nothing is
   stored, pooled across players or sent anywhere else.
-- **Tablet Deck stays free.** The SDK terms (§2 of
+- **Tablet Deck X stays free.** The SDK terms (§2 of
   `vendor/sc-telemetry/LICENSE.txt`) forbid fees, ads, sponsorships, paywalls
   and paid extras for anything that connects to the game. Donations are
   allowed only as voluntary support that names the recipient, says RSI neither
@@ -69,7 +69,7 @@ without the owner's explicit agreement:
   this PC (`127.0.0.1`), which is off until the player enters a passphrase.
 - **Branding.** Say "for Star Citizen" or "compatible with Star Citizen" in
   plain text. No CIG artwork, logos or StarDeck icons, and nothing that
-  suggests Tablet Deck is official. Public pages and releases carry: "This
+  suggests Tablet Deck X is official. Public pages and releases carry: "This
   project is unofficial and independent. It is neither endorsed nor supported
   by Roberts Space Industries or Cloud Imperium Games."
 

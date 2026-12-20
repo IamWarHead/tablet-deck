@@ -1,6 +1,6 @@
 # Builds the Windows installer and publishes it as a GitHub Release.
 #
-#   git tag v1.0.0 && git push origin v1.0.0    build and publish "Tablet Deck 1.0.0"
+#   git tag v1.0.0 && git push origin v1.0.0    build and publish "Tablet Deck X 1.0.0"
 #   Actions tab -> Release -> Run workflow       build only; download it from the run's artifacts
 #   ... -> Run workflow with "Publish" ticked     build and publish the version in package.json,
 #                                                tagging the commit it ran on
@@ -197,15 +197,15 @@ jobs:
 
           ## Download
 
-          Download **TabletDeck-Setup-$version.exe** below and run it. No Node.js needed. Already have Tablet Deck? Run it over your copy; your settings are kept. After that it offers updates itself.
+          Download **TabletDeck-Setup-$version.exe** below and run it. No Node.js needed. Already have Tablet Deck X? Run it over your copy; your settings are kept. After that it offers updates itself.
 
           If Windows shows "Windows protected your PC" (unknown publisher), click **More info**, then **Run anyway**. See the README for details.
 
-          Releases aren't code-signed yet; check the installer against the SHA-256 below. See the [code signing policy](https://github.com/nodieCode/tablet-deck/blob/main/CODE_SIGNING.md).
+          Releases aren't code-signed yet; check the installer against the SHA-256 below. See the [code signing policy](https://github.com/IamWarHead/tablet-deck/blob/main/CODE_SIGNING.md).
 
           SHA-256: ``$hash``
 
           > This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
           "@
           # --target tags this commit when the tag doesn't exist yet (a run by hand).
-          gh release create $env:RELEASE_TAG $setup "$setup.sha256" --target "${{ github.sha }}" --title "Tablet Deck $version" --notes $notes
+          gh release create $env:RELEASE_TAG $setup "$setup.sha256" --target "${{ github.sha }}" --title "Tablet Deck X $version" --notes $notes

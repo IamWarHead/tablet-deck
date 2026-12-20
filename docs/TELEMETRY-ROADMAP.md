@@ -1,11 +1,11 @@
-# Tablet Deck × Star Citizen SDK — features and roadmap
+# Tablet Deck X × Star Citizen SDK — features and roadmap
 
 Status: in progress (phases 0–2 on `feat/sc-telemetry`). Based on a scan of `tablet-deck`
 and `starcitizen-sdk` (schema `sc.game.telemetry.v1`, Alpha 5.0.0) and its Telemetry Viewer.
 
 ## 1. What each side brings
 
-| | Tablet Deck today | Star Citizen SDK |
+| | Tablet Deck X today | Star Citizen SDK |
 |---|---|---|
 | Input to game | `SendInput` scancodes via `native/keysender.cs`, only when the game is focused | `TriggerGameAction` gRPC: allowlisted game actions, hold ≤ 10 s, 200 ms repeat limit, opt-in (`server.game.telemetry.trigger.actions.enabled = 1`) |
 | Output from game | none: toggle lights are *guessed* from presses (`buttonStates`, `server.js`) | `TelemetryStream` gRPC on `127.0.0.1:2942`, ~20 frames/s, Bearer passphrase |
@@ -22,7 +22,7 @@ Star Citizen ──gRPC 127.0.0.1:2942──► server.js (telemetry.js) ──/
 ```
 
 - **Keep the game's gRPC port on loopback.** Do not set `grpc.client.server.external = 1`.
-  The game service is unencrypted. Tablets get data through Tablet Deck's existing
+  The game service is unencrypted. Tablets get data through Tablet Deck X's existing
   paired WebSocket, so the passphrase never leaves the PC.
 - **Decision: pure Node.** `telemetry.js` speaks gRPC over Node's built-in `http2`, with a
   small protobuf decoder driven by `telemetry-schema.js`, which
@@ -109,12 +109,12 @@ showcase. Phases 5–6 set it apart from other decks.
 
 ### Risks
 - **Schema changes every patch.** Pin the SDK version, show the schema version, and keep a degraded mode.
-- **RSI's own StarDeck** (the official Stream Deck plugin, referenced throughout the SDK) covers similar ground. Tablet Deck's advantages are touch tablets/phones, a full-screen HUD, the editor and voice.
+- **RSI's own StarDeck** (the official Stream Deck plugin, referenced throughout the SDK) covers similar ground. Tablet Deck X's advantages are touch tablets/phones, a full-screen HUD, the editor and voice.
 - **Decoder upkeep:** the schema is regenerated from the SDK's `.proto` files each patch; unknown fields are skipped, so an old build degrades instead of breaking.
 
 ## 5. Funding
 
-**Decision:** Tablet Deck stays completely free, with all features available to everyone. A donation link
+**Decision:** Tablet Deck X stays completely free, with all features available to everyone. A donation link
 will be added later. Under SDK terms §2, that link must:
 - name the recipient;
 - state that RSI neither collects nor endorses donations;

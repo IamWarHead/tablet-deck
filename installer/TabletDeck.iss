@@ -1,15 +1,15 @@
-; Tablet Deck installer, for Inno Setup 6. Build it with `npm run build`
+; Tablet Deck X installer, for Inno Setup 6. Build it with `npm run build`
 ; (scripts/build.js), which passes AppVersion, FileVersion and BuildDir.
 
 #ifndef AppVersion
   #error Build the installer with "npm run build", not by compiling this file directly.
 #endif
 
-#define AppName "Tablet Deck"
+#define AppName "Tablet Deck X"
 ; The app window (native/launcher.cs), and the server it runs hidden (server.js).
 #define AppExe "TabletDeck.exe"
 #define ServerExe "TabletDeckServer.exe"
-#define RepoUrl "https://github.com/nodieCode/tablet-deck"
+#define RepoUrl "https://github.com/IamWarHead/tablet-deck"
 #define FirewallRule "Tablet Deck"
 
 [Setup]
@@ -27,7 +27,7 @@ VersionInfoProductName={#AppName}
 VersionInfoDescription={#AppName} Setup
 VersionInfoCopyright=Copyright (c) 2026 nodieCode. MIT License.
 SourceDir=..
-DefaultDirName={autopf}\{#AppName}
+DefaultDirName={autopf}\Tablet Deck
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
 ; Program Files and the firewall rule need administrator rights.
@@ -55,7 +55,7 @@ RestartApplications=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
-WelcomeLabel2=This will install [name/ver] on your computer.%n%nTablet Deck turns a tablet or phone on your home network into a touch control panel for Star Citizen.%n%nFan project. Not affiliated with or endorsed by Cloud Imperium Games.
+WelcomeLabel2=This will install [name/ver] on your computer.%n%nTablet Deck X turns a tablet or phone on your home network into a touch control panel for Star Citizen.%n%nFan project. Not affiliated with or endorsed by Cloud Imperium Games.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -79,7 +79,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app
 ; Let tablets reach the server on private (home) networks only, so Windows doesn't ask.
 ; Deleting first keeps reinstalls and upgrades from adding a second rule.
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#FirewallRule}"""; Flags: runhidden
-Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#FirewallRule}"" dir=in action=allow program=""{app}\{#ServerExe}"" enable=yes profile=private"; Flags: runhidden; StatusMsg: "Allowing Tablet Deck through Windows Firewall on private networks..."
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#FirewallRule}"" dir=in action=allow program=""{app}\{#ServerExe}"" enable=yes profile=private"; Flags: runhidden; StatusMsg: "Allowing Tablet Deck X through Windows Firewall on private networks..."
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: postinstall nowait skipifsilent runasoriginaluser
 ; An update started from the app's Update now button runs quietly with /RELAUNCH=1: start it again.
 Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: UpdatingFromApp
@@ -121,7 +121,7 @@ end;
 function RegisterWindowMessage(Name: String): Cardinal;
   external 'RegisterWindowMessageW@user32.dll stdcall';
 
-// Asks a running Tablet Deck window to quit (it stops the server, which releases held
+// Asks a running Tablet Deck X window to quit (it stops the server, which releases held
 // keys), and waits up to 10 s for it. See Program.QuitMessage in native/launcher.cs.
 procedure CloseRunningApp();
 var
@@ -212,7 +212,7 @@ begin
   begin
     Settings := ExpandConstant('{userappdata}\TabletDeck');
     if DirExists(Settings) and not UninstallSilent and
-       (MsgBox('Also delete your Tablet Deck settings (pairing code, port and any layouts you added)?' + #13#10#13#10 + Settings,
+       (MsgBox('Also delete your Tablet Deck X settings (pairing code, port and any layouts you added)?' + #13#10#13#10 + Settings,
                mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
       DelTree(Settings, True, True, True);
   end;

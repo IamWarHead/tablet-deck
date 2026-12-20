@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/banner.jpg" alt="Tablet Deck: turn any tablet or phone into a touch control panel for Star Citizen" width="100%">
+  <img src="docs/banner.jpg" alt="Tablet Deck X: turn any tablet or phone into a touch control panel for Star Citizen" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/nodieCode/tablet-deck/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nodieCode/tablet-deck?style=for-the-badge&label=download&color=4fb3ff&labelColor=0b1726"></a>
+  <a href="https://github.com/IamWarHead/tablet-deck/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/IamWarHead/tablet-deck?style=for-the-badge&label=download&color=4fb3ff&labelColor=0b1726"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-4fb3ff?style=for-the-badge&labelColor=0b1726">
-  <a href="https://github.com/nodieCode/tablet-deck/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/nodieCode/tablet-deck/total?style=for-the-badge&color=4fb3ff&labelColor=0b1726"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/nodieCode/tablet-deck?style=for-the-badge&color=4fb3ff&labelColor=0b1726"></a>
+  <a href="https://github.com/IamWarHead/tablet-deck/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/IamWarHead/tablet-deck/total?style=for-the-badge&color=4fb3ff&labelColor=0b1726"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/IamWarHead/tablet-deck?style=for-the-badge&color=4fb3ff&labelColor=0b1726"></a>
 </p>
 
 <h3 align="center">Turn any tablet or phone into a touch control panel for Star Citizen.</h3>
@@ -17,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nodieCode/tablet-deck/releases/latest"><b>⬇&nbsp;Download for Windows</b></a>
+  <a href="https://github.com/IamWarHead/tablet-deck/releases/latest"><b>⬇&nbsp;Download for Windows</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://nodiecode.github.io/tablet-deck/try/"><b>▶&nbsp;Try it in your browser</b></a>
+  <a href="https://iamwarhead.github.io/tablet-deck/try/"><b>▶&nbsp;Try it in your browser</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://nodiecode.github.io/tablet-deck/"><b>Website</b></a>
+  <a href="https://iamwarhead.github.io/tablet-deck/"><b>Website</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://buymeacoffee.com/nodiecode"><b>☕&nbsp;Buy me a coffee</b></a>
 </p>
@@ -40,7 +40,7 @@
 > companies' logos.
 
 **Contents:** [Features](#features) · [Get started](#get-started) ·
-[Troubleshooting](#troubleshooting) · [Using Tablet Deck](#using-tablet-deck) ·
+[Troubleshooting](#troubleshooting) · [Using Tablet Deck X](#using-tablet-deck-x) ·
 [Settings](#settings) · [How it works](#how-it-works) ·
 [Safety and privacy](#safety-and-privacy) · [Developers](#developers)
 
@@ -115,13 +115,13 @@ You need **Windows 10 or 11** on the gaming PC and a **tablet or phone on the
 same Wi-Fi**. Nothing else.
 
 1. **Download** `TabletDeck-Setup-<version>.exe` from the
-   [latest release](https://github.com/nodieCode/tablet-deck/releases/latest)
+   [latest release](https://github.com/IamWarHead/tablet-deck/releases/latest)
    and run it. (Windows may warn about an unknown publisher; see
    [Troubleshooting](#troubleshooting).)
-2. **Install.** Setup adds Tablet Deck to the Start menu and lets it through
+2. **Install.** Setup adds Tablet Deck X to the Start menu and lets it through
    Windows Firewall on private networks. Tick **Install the Star Citizen keybind
    profile** if Setup finds your game.
-3. **Open Tablet Deck** from the Start menu. Its window shows a QR code, an
+3. **Open Tablet Deck X** from the Start menu. Its window shows a QR code, an
    address like `http://192.168.1.20:8765` and a pairing code.
 4. **Pair your tablet:** scan the QR code with its camera, or open the address
    and type the code. Use "Add to Home Screen" for a full-screen app.
@@ -148,18 +148,18 @@ download, and all the source code is here.
 - Make sure the tablet is on the same Wi-Fi or network as the PC.
 - Check that Windows treats your network as **Private** (Settings → Network &
   Internet → your network). The firewall rule only covers private networks.
-  Tablet Deck checks this itself: when the network is Public, the window says so
+  Tablet Deck X checks this itself: when the network is Public, the window says so
   under the address, with a **Set it to Private** link to Windows' network
   settings.
-- Type the address exactly as the Tablet Deck window shows it, including the
+- Type the address exactly as the Tablet Deck X window shows it, including the
   port (`:8765`).
 - **The QR code opens nothing:** with a VPN, WSL or a virtual machine, your PC
   has more than one address, and the QR code may use one the tablet can't
-  reach. Tablet Deck skips VPN and virtual adapters it recognises, and running
+  reach. Tablet Deck X skips VPN and virtual adapters it recognises, and running
   from source lists each address with its adapter's name. To choose it
   yourself, open the **Settings folder**, set `"host"` in `config.json` to the
   address of your Wi-Fi or Ethernet (e.g. `"host": "192.168.1.20"`) and restart
-  Tablet Deck. `ipconfig` in a Command Prompt shows which address belongs to
+  Tablet Deck X. `ipconfig` in a Command Prompt shows which address belongs to
   which adapter.
 - **"Too many wrong codes":** after 5 wrong pairing codes in a minute, Tablet
   Deck ignores that device for a minute. Wait, then type the code again.
@@ -170,7 +170,7 @@ download, and all the source code is here.
 
 - Click into Star Citizen first: keys are only sent while it's the window in
   front.
-- If Star Citizen runs as administrator, run Tablet Deck as administrator too.
+- If Star Citizen runs as administrator, run Tablet Deck X as administrator too.
   Windows blocks keypresses from a normal program into an elevated one.
 - For actions with no default key, load the **Tablet Deck Keyboard** profile in
   the game (see [Keybinds](#keybinds)).
@@ -181,7 +181,7 @@ download, and all the source code is here.
 
 Commands are in English and need the English speech recognizer in Windows. If
 the window says "no en-US speech recognizer installed", add it under
-**Settings → Time & Language → Speech**, then restart Tablet Deck. If commands
+**Settings → Time & Language → Speech**, then restart Tablet Deck X. If commands
 are often missed or misheard, try a headset mic, or move the **Voice
 strictness** slider in the window.
 </details>
@@ -189,26 +189,26 @@ strictness** slider in the window.
 <details>
 <summary><b>"Port 8765 is already in use"</b></summary>
 
-Another program (or another copy of Tablet Deck) uses that port. Open
-**Settings** in the Tablet Deck window and pick another port.
+Another program (or another copy of Tablet Deck X) uses that port. Open
+**Settings** in the Tablet Deck X window and pick another port.
 </details>
 
 <details>
-<summary><b>Tablet Deck closes with "ran into a problem"</b></summary>
+<summary><b>Tablet Deck X closes with "ran into a problem"</b></summary>
 
 The details are saved in `crash.log` in the Settings folder
 (`%APPDATA%\TabletDeck`). Please
-[open an issue](https://github.com/nodieCode/tablet-deck/issues) and attach
+[open an issue](https://github.com/IamWarHead/tablet-deck/issues) and attach
 that file. Meanwhile, the previous version's installer on the
-[releases page](https://github.com/nodieCode/tablet-deck/releases) gets you
+[releases page](https://github.com/IamWarHead/tablet-deck/releases) gets you
 going again; your settings are kept.
 </details>
 
-## Using Tablet Deck
+## Using Tablet Deck X
 
 ### The app window
 
-<img src="docs/app-window.png" alt="The Tablet Deck window: HUD panels with the QR code, address and pairing code, telemetry of tablets, where keys go and presses, voice status, settings and a log" width="460" align="right">
+<img src="docs/app-window.png" alt="The Tablet Deck X window: HUD panels with the QR code, address and pairing code, telemetry of tablets, where keys go and presses, voice status, settings and a log" width="460" align="right">
 
 The window shows the QR code, address and pairing code, and live telemetry: how
 many tablets are connected, where keys go, and the presses of the last minute,
@@ -217,7 +217,7 @@ are the voice status and a log. Stars drift behind the panels while the window
 is in front (they stand still if Windows' "Show animations" is off); click an
 empty spot to send a pulse through them.
 
-- **Minimize** it to keep Tablet Deck running in the tray; double-click the tray
+- **Minimize** it to keep Tablet Deck X running in the tray; double-click the tray
   icon to bring it back. **Closing** the window quits.
 - **Settings:** pairing code, port, the "only while Star Citizen is in front"
   check, tap length, voice on/off and language, the window's
@@ -225,7 +225,7 @@ empty spot to send a pulse through them.
 - **Edit layout** opens the [layout editor](#layout-editor).
 - **Start with Windows** starts it in the tray when you log in. **Settings
   folder** opens the folder with `config.json` and your own layouts.
-- **Updates:** Tablet Deck checks for a new version when it starts and once a
+- **Updates:** Tablet Deck X checks for a new version when it starts and once a
   day, and shows **What's new** and **Update now**. Nothing installs until you
   click; your settings are kept. [CHANGELOG.md](CHANGELOG.md) lists every
   version's changes.
@@ -245,7 +245,7 @@ and so on) get keys from the **Tablet Deck Keyboard** profile. To install it:
    **Tablet Deck Keyboard**. This replaces your current custom binds, so note
    any you want to keep and set them again afterwards.
 
-Tablet Deck also reads your own `actionmaps.xml`, and your binds win: rebind an
+Tablet Deck X also reads your own `actionmaps.xml`, and your binds win: rebind an
 action in-game and its button follows.
 
 <details>
@@ -269,7 +269,7 @@ choose under **Layout**. Each tablet and phone remembers its own choice:
 
 | Layout | Opens on |
 |---|---|
-| **Tablet Deck HUD** (default) | Power/Landing, Flight Assist, Shields, Targeting, Salvage and Mining on the left; QT/Systems, Operator Modes, Combat, Crew/Doors, On Foot and Emotes on the right |
+| **Tablet Deck X HUD** (default) | Power/Landing, Flight Assist, Shields, Targeting, Salvage and Mining on the left; QT/Systems, Operator Modes, Combat, Crew/Doors, On Foot and Emotes on the right |
 | **Combat** | Power/Landing, Shields, Targeting and Flight Assist first; Combat, QT/Systems, Operator Modes and Crew first |
 | **Mining & Salvage** | Mining and Salvage first; Operator Modes, QT/Systems, Crew and On Foot first |
 | **Hauling & Exploration** | Power/Landing, Flight Assist and Targeting first; QT/Systems, [Cargo notes](#cargo-notes), Crew, On Foot and Emotes first |
@@ -320,25 +320,25 @@ G-safety, lights, doors and door locks, and the **Master: SCM** and **Master:
 NAV** buttons (which only light from the game). Change something with your
 keyboard or HOTAS and the deck follows.
 
-Without it, Tablet Deck can't see the game, so the lights only follow what
-Tablet Deck pressed. If you use the keyboard, the game changes something by
+Without it, Tablet Deck X can't see the game, so the lights only follow what
+Tablet Deck X pressed. If you use the keyboard, the game changes something by
 itself, or you respawn, they can be wrong: **Reset button lights** under
 **Display** in Deck settings turns them off. They also start off whenever
-Tablet Deck starts. While live game data is on, the few lights the game doesn't
+Tablet Deck X starts. While live game data is on, the few lights the game doesn't
 report (such as **Flight Ready**) are still guesses and show with a dashed
 outline, and a respawn clears them.
 
 ### Live game data
 
 Star Citizen can share live game data with tools on the same PC (its **Game
-Telemetry** service). Tablet Deck uses it to light buttons from the game's real
+Telemetry** service). Tablet Deck X uses it to light buttons from the game's real
 state. It only reads: it never presses anything because of what the game
 reports, and buttons still press keys the usual way.
 
 1. In Star Citizen, open **Options → Comms, FOIP, VR & Head Tracking**, scroll
    to the end and set **Game Telemetry** to **Yes**.
 2. Click **Game Telemetry Passphrase** to copy the passphrase.
-3. In Tablet Deck, click **Settings**, paste it into **Live game data → Game
+3. In Tablet Deck X, click **Settings**, paste it into **Live game data → Game
    Telemetry Passphrase** and click **Save**. (Running from source, put it in
    `config.json` as `"telemetryPassphrase": "<the passphrase>"` and restart.)
 
@@ -348,7 +348,7 @@ The window's Telemetry panel shows **Game data: Receiving**, the log shows
 game runs; until then the log says it's waiting. If you click **Regenerate**
 in the game, paste the new passphrase. Clear the field to turn it off.
 
-- **Leave Local Services Access on Local Only.** Tablet Deck reads the game on
+- **Leave Local Services Access on Local Only.** Tablet Deck X reads the game on
   this PC (`127.0.0.1:2942`); the game's service isn't encrypted, so it
   shouldn't be open to the network.
 - The passphrase stays in `config.json` on the PC: it's never sent to tablets or
@@ -387,7 +387,7 @@ deck exactly as the tablet does, but clicking a button selects it:
 
 **Save** stores your own copy (e.g. `my-hud`); the built-in layouts never
 change. With **Use on tablets** ticked, connected tablets switch to it and
-reload by themselves. The editor only works on the PC running Tablet Deck.
+reload by themselves. The editor only works on the PC running Tablet Deck X.
 
 **Share your layout:** **Export** saves the open layout as a `.json` file to
 send to friends. **Import…** opens such a file in the editor, not saved yet, so
@@ -395,7 +395,7 @@ you can check its buttons and keys first; **Save** then adds it to your layouts
 with the same checks as your own edits. A layout presses whatever keys its
 buttons say, so only import files from people you trust. Made one others might
 like? Share it with a
-[layout idea](https://github.com/nodieCode/tablet-deck/issues/new?template=layout_idea.yml).
+[layout idea](https://github.com/IamWarHead/tablet-deck/issues/new?template=layout_idea.yml).
 
 ### Voice commands
 
@@ -407,7 +407,7 @@ tablet shows what it heard, or "Didn't catch that".
 side button works well) and hold it to talk instead, or press once to start and
 again to stop. A soft sound plays when it starts and stops listening, and the
 tablet's mic lights up. Pick a key Star Citizen doesn't use, since the key still
-reaches the game. Tablet Deck only checks that one key; it doesn't record what
+reaches the game. Tablet Deck X only checks that one key; it doesn't record what
 you type.
 
 - Every button answers to its name ("landing gear", "fire laser", "max
@@ -459,7 +459,7 @@ translated. Some things stay as they are: Star Citizen's own terms (Quantum,
 SCM, NAV, VTOL, mobiGlas), voice commands (Windows' speech recognition listens
 for English), the labels of layouts you made yourself, and the log in the
 window. The translations were made with AI; if something reads wrong in your
-language, please say so on [GitHub](https://github.com/nodieCode/tablet-deck/issues/new/choose).
+language, please say so on [GitHub](https://github.com/IamWarHead/tablet-deck/issues/new/choose).
 
 ## Settings
 
@@ -476,7 +476,7 @@ Uninstalling keeps them unless you choose to delete them.
 | `token` | the pairing code; delete it to get a new random one | random |
 | `layout` | the layout tablets show unless they pick their own | `layouts/hud.json` |
 | `phoneLayout` | the same for phones | `layouts/hud-phone.json` |
-| `actionmaps` | keybind files to read, in order (later files win) | the Tablet Deck profile, then your `actionmaps.xml` |
+| `actionmaps` | keybind files to read, in order (later files win) | the Tablet Deck X profile, then your `actionmaps.xml` |
 | `tapMs` | how long a tap holds the key, in milliseconds | `60` |
 | `onlyWhenGameFocused` | only press keys while Star Citizen is in front; `false` sends them to whatever window is in front | `true` |
 | `voice` | voice commands on or off | `true` |
@@ -501,7 +501,7 @@ flowchart LR
     tablet["📱 Tablet or phone<br/>any browser"]
     mic["🎙️ PC microphone"]
     subgraph pc["Gaming PC"]
-        server["Tablet Deck"]
+        server["Tablet Deck X"]
         voice["Voice listener<br/>Windows speech recognition"]
         keys["Key sender"]
     end
@@ -523,35 +523,35 @@ flowchart LR
 ```
 
 The tablet only shows the buttons; everything else happens on the PC. A press
-travels over your home network to Tablet Deck, which checks that Star Citizen is
+travels over your home network to Tablet Deck X, which checks that Star Citizen is
 the window in front and has the key sender type the button's keys, like a
 second keyboard. One press per tap: no macros or automation, and nothing touches
 the game's files or memory. With [live game data](#live-game-data) on, the game
-also tells Tablet Deck what's on, so the buttons light up correctly; that only
+also tells Tablet Deck X what's on, so the buttons light up correctly; that only
 changes what the deck shows.
 
 ## Safety and privacy
 
 - Only devices with the pairing code can press keys. After 5 wrong codes in a
   minute, a device is ignored for a minute, so nothing on the network can keep
-  guessing. Keep Tablet Deck on your home network; don't expose its port to the
+  guessing. Keep Tablet Deck X on your home network; don't expose its port to the
   internet.
 - The tablet talks to the PC over plain `http`, so the connection isn't
   encrypted. On your own home Wi-Fi that's fine, but on shared networks (LAN
   parties, dorms, hotels) others on the same Wi-Fi could see your pairing code
-  and taps. The firewall rule only allows private networks, so Tablet Deck is
+  and taps. The firewall rule only allows private networks, so Tablet Deck X is
   blocked on networks Windows marks as public.
 - Held keys are released if the tablet disconnects or goes quiet for 5 seconds,
   and releasing a held button always goes through, so no key stays stuck.
 - [Live game data](#live-game-data) stays on the PC and your paired tablets.
-  Tablet Deck reads it from the game on this PC only, uses it only to show it,
+  Tablet Deck X reads it from the game on this PC only, uses it only to show it,
   and doesn't store it. The passphrase stays in `config.json`.
 - No accounts, ads or tracking. The only internet traffic is the update check
   (GitHub; you can turn it off) and the theme fonts the tablet loads from Google
   Fonts. See [CODE_SIGNING.md](CODE_SIGNING.md#privacy).
 - Ideas, problems or a layout to share? **Feedback & ideas** in the window's
   System panel, at the bottom of Deck settings on the tablet, or the
-  [issue forms](https://github.com/nodieCode/tablet-deck/issues/new/choose).
+  [issue forms](https://github.com/IamWarHead/tablet-deck/issues/new/choose).
 - Found a security problem? Please report it privately; see
   [SECURITY.md](SECURITY.md).
 - [Code signing policy](CODE_SIGNING.md): who builds and signs releases, and how.
@@ -563,13 +563,13 @@ installer, releasing and code signing are in
 **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**. Changes per version are in
 [CHANGELOG.md](CHANGELOG.md).
 
-Tablet Deck is [MIT licensed](LICENSE); the third-party software it ships is
+Tablet Deck X is [MIT licensed](LICENSE); the third-party software it ships is
 listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Contributions and
 layout ideas are welcome; please
-[open an issue](https://github.com/nodieCode/tablet-deck/issues/new/choose) first
+[open an issue](https://github.com/IamWarHead/tablet-deck/issues/new/choose) first
 for bigger changes.
 
-Tablet Deck is and stays free, with every feature for everyone. The
+Tablet Deck X is and stays free, with every feature for everyone. The
 [Star Citizen Developer Terms](vendor/sc-telemetry/LICENSE.txt) that cover the
 game's telemetry schema don't allow fees, ads, sponsorships or paid extras.
 Donations ([Buy me a coffee](https://buymeacoffee.com/nodiecode), the Sponsor

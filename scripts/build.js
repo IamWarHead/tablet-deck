@@ -117,7 +117,7 @@ async function buildApp() {
       "using System.Reflection;",
       `[assembly: AssemblyTitle("${title}")]`,
       `[assembly: AssemblyDescription("${title}")]`,
-      '[assembly: AssemblyProduct("Tablet Deck")]',
+      '[assembly: AssemblyProduct("Tablet Deck X")]',
       '[assembly: AssemblyCompany("nodieCode")]',
       `[assembly: AssemblyCopyright("${COPYRIGHT}")]`,
       `[assembly: AssemblyVersion("${FILE_VERSION}")]`,
@@ -129,11 +129,11 @@ async function buildApp() {
       ...refs.map((r) => `/r:${r}`), ...(icon ? [`/win32icon:${icon}`] : []), `/out:${out}`, path.join(ROOT, "native", `${name}.cs`), info]);
     return out;
   }
-  const window = compileCs("launcher", path.join(APP, "TabletDeck.exe"), "Tablet Deck",
+  const window = compileCs("launcher", path.join(APP, "TabletDeck.exe"), "Tablet Deck X",
     { target: "winexe", refs: ["System.Windows.Forms.dll", "System.Drawing.dll", "System.Web.Extensions.dll"], icon: ico });
   const natives = [
-    compileCs("keysender", path.join(APP, "native", "keysender.exe"), "Tablet Deck key sender"),
-    compileCs("voice", path.join(APP, "native", "voice.exe"), "Tablet Deck voice commands", { refs: ["System.Speech.dll"] }),
+    compileCs("keysender", path.join(APP, "native", "keysender.exe"), "Tablet Deck X key sender"),
+    compileCs("voice", path.join(APP, "native", "voice.exe"), "Tablet Deck X voice commands", { refs: ["System.Speech.dll"] }),
   ];
 
   // The keybind profile, for the window's "Install keybind profile" and the installer's option.
@@ -193,8 +193,8 @@ async function buildApp() {
     "--set-icon", ico,
     "--set-file-version", FILE_VERSION,
     "--set-product-version", VERSION,
-    "--set-version-string", "FileDescription", "Tablet Deck server",
-    "--set-version-string", "ProductName", "Tablet Deck",
+    "--set-version-string", "FileDescription", "Tablet Deck X server",
+    "--set-version-string", "ProductName", "Tablet Deck X",
     "--set-version-string", "CompanyName", "nodieCode",
     "--set-version-string", "LegalCopyright", COPYRIGHT,
     "--set-version-string", "OriginalFilename", "TabletDeckServer.exe",
@@ -217,7 +217,7 @@ async function buildApp() {
   // licence and notice also go with every copy.
   const sdk = (file) => fs.readFileSync(path.join(ROOT, "vendor", "sc-telemetry", file), "utf8");
   fs.writeFileSync(path.join(APP, "THIRD-PARTY-NOTICES.txt"), [
-    "Tablet Deck includes the third-party software below. Tablet Deck itself is",
+    "Tablet Deck X includes the third-party software below. Tablet Deck X itself is",
     "MIT licensed (LICENSE.txt). See THIRD-PARTY-NOTICES.md in the source for details.",
     "",
     `== Node.js ${process.version}, in TabletDeckServer.exe (https://nodejs.org)`,
@@ -226,7 +226,7 @@ async function buildApp() {
     "",
     "== Star Citizen SDK telemetry schema (sc.game.telemetry.v1), in TabletDeckServer.exe",
     "",
-    "Tablet Deck's telemetry decoder tables (telemetry-schema.js) are generated from the",
+    "Tablet Deck X's telemetry decoder tables (telemetry-schema.js) are generated from the",
     "SDK's unmodified .proto files. Source: https://github.com/cig-oss/starcitizen-sdk",
     "",
     sdk("NOTICE.txt"),
@@ -269,7 +269,7 @@ function writeChecksum() {
 (async () => {
   if (process.platform !== "win32") throw new Error("The installer can only be built on Windows.");
   const stage = ["--app", "--installer", "--checksum"].find((s) => process.argv.includes(s)) || "all";
-  console.log(`Building Tablet Deck ${VERSION}${SIGN_CMD ? "" : " (unsigned)"}${stage === "all" ? "" : ` (${stage.slice(2)} stage)`}`);
+  console.log(`Building Tablet Deck X ${VERSION}${SIGN_CMD ? "" : " (unsigned)"}${stage === "all" ? "" : ` (${stage.slice(2)} stage)`}`);
   if (stage === "all" || stage === "--app") await buildApp();
   if (stage === "all" || stage === "--installer") buildInstaller();
   if (stage !== "--app") writeChecksum();

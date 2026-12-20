@@ -2,7 +2,7 @@
 
 The game's telemetry service schema (`sc.game.telemetry.v1`), copied from the
 [Star Citizen SDK](https://github.com/cig-oss/starcitizen-sdk) by Cloud
-Imperium Games. Tablet Deck uses it to read live game data from the game's own
+Imperium Games. Tablet Deck X uses it to read live game data from the game's own
 telemetry service on the gaming PC.
 
 | item | value |
@@ -11,12 +11,12 @@ telemetry service on the gaming PC.
 | files | `proto/sc/game/telemetry/v1/api.proto`, `proto/sc/game/telemetry/v1/types.proto` |
 
 These files are covered by the **Star Citizen Developer Terms and Licence** in
-[LICENSE.txt](LICENSE.txt), not by Tablet Deck's MIT licence. The SDK's notice
-is in [NOTICE.txt](NOTICE.txt). Both ship with every copy of Tablet Deck.
+[LICENSE.txt](LICENSE.txt), not by Tablet Deck X's MIT licence. The SDK's notice
+is in [NOTICE.txt](NOTICE.txt). Both ship with every copy of Tablet Deck X.
 
 ## Changes
 
-The `.proto` files here are unmodified. Tablet Deck's own work derived from
+The `.proto` files here are unmodified. Tablet Deck X's own work derived from
 them:
 
 - `telemetry-schema.js`: field numbers, names and types of every message and

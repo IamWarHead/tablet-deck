@@ -98,7 +98,7 @@
   // layouts/ folder next to the page, and presses only play their animations.
   const DEMO = new URLSearchParams(location.search).has("demo") || window.DECK_DEMO === true;
   const DEMO_LAYOUTS = [
-    [device === "phone" ? "layouts/hud-phone.json" : "layouts/hud.json", "Tablet Deck HUD"],
+    [device === "phone" ? "layouts/hud-phone.json" : "layouts/hud.json", "Tablet Deck X HUD"],
     ...[["combat", "Combat"], ["mining-salvage", "Mining & Salvage"], ["hauling-exploration", "Hauling & Exploration"],
       ["prospector", "Prospector"], ["vulture", "Vulture"]]
       .map(([id, name]) => [`layouts/${id}${device === "phone" ? "-phone" : ""}.json`, name]),
@@ -448,7 +448,7 @@
   // voice command agree. Buttons with a "state" light up while their group is on.
   let states = {};
   // Groups the game itself confirms (live game data). While live data is on, the others are
-  // only Tablet Deck's guess from presses, and show as such ("fx-guess": a dashed outline).
+  // only Tablet Deck X's guess from presses, and show as such ("fx-guess": a dashed outline).
   let live = new Set();
   // With Button lights off (Deck settings), everything shows as off and stays that way.
   const lightsOn = () => !document.documentElement.hasAttribute("data-no-lights");
@@ -529,7 +529,7 @@
       el.setPointerCapture(e.pointerId);
       el.classList.add("listening");
       buzz();
-      if (DEMO) toast("Voice commands work with Tablet Deck on your PC", 2600);
+      if (DEMO) toast("Voice commands work with Tablet Deck X on your PC", 2600);
       send({ t: "voice", on: true });
     });
     const end = (e) => {
@@ -602,9 +602,9 @@
     // The live status from the PC wins over the one the list was loaded with.
     const state = DEMO ? "ready" : voiceStatus.state;
     const reason = voiceStatus.reason || voiceData.reason;
-    if (!voiceData.on || state === "off") { voiceNote("Voice commands are turned off on the PC. Turn them on in the Tablet Deck window's Settings."); return; }
+    if (!voiceData.on || state === "off") { voiceNote("Voice commands are turned off on the PC. Turn them on in the Tablet Deck X window's Settings."); return; }
     if (state === "unavailable") {
-      voiceNote(tr("Voice commands can't run on this PC{0}. The Tablet Deck window shows what to do.", reason ? `: ${reason}` : ""));
+      voiceNote(tr("Voice commands can't run on this PC{0}. The Tablet Deck X window shows what to do.", reason ? `: ${reason}` : ""));
       return;
     }
     const q = $("voiceSearch").value.trim().toLowerCase();
@@ -646,13 +646,13 @@
       <form id="pair" novalidate>
         <div class="pair-emblem"></div>
         <h2><b>//</b> ${tr("Pair this device")}</h2>
-        <p class="pair-help">${tr("Open {0} on your gaming PC and type the pairing code its window shows.", "<strong>Tablet Deck</strong>")}</p>
+        <p class="pair-help">${tr("Open {0} on your gaming PC and type the pairing code its window shows.", "<strong>Tablet Deck X</strong>")}</p>
         <label for="code">${tr("Pairing code")}</label>
         <input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32"
           placeholder="${tr("e.g. 1a2b3c4d")}" aria-describedby="pairError">
         <p id="pairError" class="pair-error" role="alert" hidden></p>
         <button type="submit">${tr("Connect")}</button>
-        <p class="pair-hint">${tr("Quicker: scan the QR code in the Tablet Deck window with this device's camera.")}</p>
+        <p class="pair-hint">${tr("Quicker: scan the QR code in the Tablet Deck X window with this device's camera.")}</p>
       </form>`;
     grid.querySelector(".pair-emblem").innerHTML = emblemSvg((themeById[document.documentElement.dataset.theme] || THEMES[0]).emblem);
     const input = $("code"), error = $("pairError"), button = grid.querySelector("#pair button");
@@ -666,7 +666,7 @@
     input.value = token;
     input.oninput = () => { input.classList.remove("bad"); input.removeAttribute("aria-invalid"); error.hidden = true; };
     if (wrong === "locked") fail("Too many wrong codes. Wait a minute, then try again.");
-    else if (wrong) fail("That code didn't match. Check the code in the Tablet Deck window on your PC and try again.");
+    else if (wrong) fail("That code didn't match. Check the code in the Tablet Deck X window on your PC and try again.");
     input.focus();
     $("pair").onsubmit = (e) => {
       e.preventDefault();

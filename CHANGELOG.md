@@ -1,8 +1,8 @@
 # Changelog
 
-What changed in each version of Tablet Deck, newest first. Each version's
+What changed in each version of Tablet Deck X, newest first. Each version's
 section becomes the notes of its
-[GitHub release](https://github.com/nodieCode/tablet-deck/releases), so add one
+[GitHub release](https://github.com/IamWarHead/tablet-deck/releases), so add one
 before tagging a release.
 
 ## Unreleased
@@ -13,7 +13,7 @@ before tagging a release.
   limiter, ESP, G-safety, lights, doors and door locks. Change something with
   the keyboard or HOTAS and the deck follows. The tablet shows **Connected ·
   Live game data**, and lights the game doesn't report (such as Flight Ready)
-  show with a dashed outline and clear on respawn. Tablet Deck only reads the
+  show with a dashed outline and clear on respawn. Tablet Deck X only reads the
   game on this PC and never presses anything because of it; see "Live game
   data" in the README. The window's Telemetry panel shows whether game data is
   coming in.
@@ -21,7 +21,7 @@ before tagging a release.
   live game data only.
 - Custom layouts can tie any lit button to a game value with `"bind"` and
   `"is"` in its `state`.
-- Tablet Deck now says on its pages and releases that it's unofficial and
+- Tablet Deck X now says on its pages and releases that it's unofficial and
   independent, neither endorsed nor supported by Roberts Space Industries or
   Cloud Imperium Games, and that donations give no perks.
 

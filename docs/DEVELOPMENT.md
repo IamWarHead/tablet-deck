@@ -1,8 +1,8 @@
-# Developing Tablet Deck
+# Developing Tablet Deck X
 
-Everything for changing Tablet Deck itself: running it from source, editing
+Everything for changing Tablet Deck X itself: running it from source, editing
 layouts by hand, the keybind profile, building the installer, releasing, code
-signing, the website and the demo recording. For using Tablet Deck, see the
+signing, the website and the demo recording. For using Tablet Deck X, see the
 [README](../README.md).
 
 - [Run from source](#run-from-source)
@@ -298,7 +298,7 @@ which types keys into other programs. The workflow supports two ways:
 
 ## The website
 
-`site/` is the website at <https://nodiecode.github.io/tablet-deck/>. The
+`site/` is the website at <https://iamwarhead.github.io/tablet-deck/>. The
 **Website** workflow (`.github/workflows/pages.yml`) publishes it to GitHub Pages
 on every push to `main` that touches the site, the deck, the layouts or the
 images. `scripts/build-site.js` puts it together in `_site/`: the page, the

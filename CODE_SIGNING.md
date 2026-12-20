@@ -1,11 +1,11 @@
 # Code signing policy
 
-Tablet Deck plans to sign its releases with free code signing from
+Tablet Deck X plans to sign its releases with free code signing from
 [SignPath.io](https://about.signpath.io) and a certificate by
 [SignPath Foundation](https://signpath.org).
 
 > Status: not signed yet. SignPath Foundation signs projects once they're
-> widely known, and Tablet Deck will apply again when it is. Until then,
+> widely known, and Tablet Deck X will apply again when it is. Until then,
 > releases are unsigned and Windows shows an "unknown publisher" warning (see
 > Troubleshooting in the README). Each release lists its installer's SHA-256
 > checksum.
@@ -36,13 +36,13 @@ Team members use multi-factor authentication on GitHub and SignPath.
 
 ## Privacy
 
-Tablet Deck doesn't collect or send any personal data, and it has no accounts,
+Tablet Deck X doesn't collect or send any personal data, and it has no accounts,
 ads or tracking. Its network use is:
 
 - **Your home network:** it serves the deck to tablets and phones on your
   network. Only devices with the pairing code can press keys.
 - **Update checks:** the app window asks GitHub
-  (`api.github.com/repos/nodieCode/tablet-deck/releases/latest`) whether
+  (`api.github.com/repos/IamWarHead/tablet-deck/releases/latest`) whether
   there's a newer version, when it starts and once a day. Untick **Check for
   updates automatically** to turn this off. Updates download only when you
   click **Update now**.

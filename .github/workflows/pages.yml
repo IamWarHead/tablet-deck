@@ -1,5 +1,5 @@
 # Publishes the website (site/, plus the deck as the "Try it" demo) to GitHub Pages:
-# https://nodiecode.github.io/tablet-deck/
+# https://iamwarhead.github.io/tablet-deck/
 #
 # Runs on pushes to main that change the site, the deck, the layouts or the images,
 # and by hand from the Actions tab. scripts/build-site.js puts the site together.
