@@ -9,12 +9,15 @@ working on Tablet Deck. Read this first, then
 Tablet Deck turns a tablet or phone into a HUD-style control deck for Star
 Citizen. The deck runs in the tablet's browser; every button press travels over
 the home network to a small server on the gaming PC, which presses the real keys
-with Windows' `SendInput`. It's a fan project, not affiliated with Cloud
-Imperium Games.
+with Windows' `SendInput`. Optionally, the server also reads live game data from
+the game's own telemetry service (the Star Citizen SDK's `sc.game.telemetry.v1`)
+so lit buttons follow the game. It's unofficial and independent, neither
+endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
 
 | path | what it is |
 |---|---|
 | `server.js` | the server: serves the deck, pairs tablets, sends keys, runs voice, the layout editor's API |
+| `vendor/sc-telemetry/` | the SDK's `.proto` files, its licence and notice |
 | `public/` | the deck, the layout editor (`editor.*`) and the showcase |
 | `layouts/` | built-in layouts; `hud.json` is the source, most others are generated |
 | `keybinds/` | the Tablet Deck Keyboard profile (generated) |
@@ -32,7 +35,24 @@ without the owner's explicit agreement:
 - **The game is never touched.** No reading or writing game memory, no
   injection, no hooks into the game. The only game files used are the player's
   keybinds (`actionmaps.xml`, read only) and the optional profile copied into
-  the game's `Controls\Mappings` folder when the player asks for it.
+  the game's `Controls\Mappings` folder when the player asks for it. The only
+  live connection to the game is its telemetry service, an interface RSI
+  designates for third-party tools (see below).
+- **Telemetry is display only.** Live game data may light buttons, show values
+  and change what's on screen, but never presses a key or triggers a game
+  action. No "when X happens, press Y", however small.
+- **Telemetry stays on the PC and its paired tablets.** The server connects to
+  the game's service on `127.0.0.1` only; never tell players to switch the
+  game's Local Services Access to External. The passphrase lives in
+  `config.json` and is never sent to tablets, logged or committed. Tablets get
+  only the fields their layout uses, over the paired WebSocket. Nothing is
+  stored, pooled across players or sent anywhere else.
+- **Tablet Deck stays free.** The SDK terms (§2 of
+  `vendor/sc-telemetry/LICENSE.txt`) forbid fees, ads, sponsorships, paywalls
+  and paid extras for anything that connects to the game. Donations are
+  allowed only as voluntary support that names the recipient, says RSI neither
+  collects nor endorses them, and gives donors nothing in return (no perks,
+  early access or priority support).
 - **Keys only reach Star Citizen.** The focus check (`onlyWhenGameFocused`)
   stays on by default, and every new way of pressing keys goes through
   `gameFocused()` / `tapButton()` in `server.js`.
@@ -44,7 +64,13 @@ without the owner's explicit agreement:
   ones.
 - **No tracking.** No accounts, analytics or new network calls. The only
   outgoing traffic is the update check against GitHub (which can be turned off)
-  and the tablet's Google Fonts.
+  and the tablet's Google Fonts, plus the telemetry connection to the game on
+  this PC (`127.0.0.1`), which is off until the player enters a passphrase.
+- **Branding.** Say "for Star Citizen" or "compatible with Star Citizen" in
+  plain text. No CIG artwork, logos or StarDeck icons, and nothing that
+  suggests Tablet Deck is official. Public pages and releases carry: "This
+  project is unofficial and independent. It is neither endorsed nor supported
+  by Roberts Space Industries or Cloud Imperium Games."
 
 ## Code conventions
 

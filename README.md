@@ -26,14 +26,18 @@
   <a href="https://buymeacoffee.com/nodiecode"><b>☕&nbsp;Buy me a coffee</b></a>
 </p>
 
+<p align="center"><sub>Donations are voluntary and go to nodieCode, the developer. They give no perks, early access or priority support: everyone gets every feature. Roberts Space Industries neither collects nor endorses them.</sub></p>
+
 <p align="center">
   <img src="docs/demo.png" alt="The deck in action: landing gear, shields, flight ready and a quantum charge, then switching to the Drake theme" width="100%">
 </p>
 
 > [!NOTE]
-> Fan project. Not affiliated with or endorsed by Cloud Imperium Games. Star
-> Citizen and the manufacturer names belong to their owners; the emblems here
-> are original designs, not the companies' logos.
+> This project is unofficial and independent. It is neither endorsed nor
+> supported by Roberts Space Industries or Cloud Imperium Games. It's a free
+> fan project, compatible with Star Citizen. Star Citizen and the manufacturer
+> names belong to their owners; the emblems here are original designs, not the
+> companies' logos.
 
 **Contents:** [Features](#features) · [Get started](#get-started) ·
 [Troubleshooting](#troubleshooting) · [Using Tablet Deck](#using-tablet-deck) ·
@@ -517,4 +521,12 @@ layout ideas are welcome; please
 [open an issue](https://github.com/nodieCode/tablet-deck/issues/new/choose) first
 for bigger changes.
 
-<p align="center"><sub>Fan project. Not affiliated with or endorsed by Cloud Imperium Games.</sub></p>
+Tablet Deck is and stays free, with every feature for everyone. The
+[Star Citizen Developer Terms](vendor/sc-telemetry/LICENSE.txt) that cover the
+game's telemetry schema don't allow fees, ads, sponsorships or paid extras.
+Donations ([Buy me a coffee](https://buymeacoffee.com/nodiecode), the Sponsor
+button on GitHub) are voluntary, go to nodieCode, the developer, and give
+donors nothing extra. Roberts Space Industries neither collects nor endorses
+them.
+
+<p align="center"><sub>This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.</sub></p>

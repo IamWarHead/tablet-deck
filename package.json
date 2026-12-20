@@ -2,7 +2,7 @@
   "name": "tablet-deck",
   "version": "1.7.0",
   "private": true,
-  "description": "Turn any tablet into a touch control panel for Star Citizen. Fan project, not affiliated with Cloud Imperium Games.",
+  "description": "Turn any tablet into a touch control panel for Star Citizen. Unofficial and independent, neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.",
   "license": "MIT",
   "repository": "github:nodieCode/tablet-deck",
   "scripts": {

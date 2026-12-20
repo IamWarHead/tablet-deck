@@ -48,4 +48,4 @@ ads or tracking. Its network use is:
   click **Update now**.
 - **Fonts:** the tablet's browser loads the theme fonts from Google Fonts.
 
-Fan project. Not affiliated with or endorsed by Cloud Imperium Games.
+This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.

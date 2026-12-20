@@ -205,7 +205,7 @@ jobs:
 
           SHA-256: ``$hash``
 
-          > Fan project. Not affiliated with or endorsed by Cloud Imperium Games.
+          > This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
           "@
           # --target tags this commit when the tag doesn't exist yet (a run by hand).
           gh release create $env:RELEASE_TAG $setup "$setup.sha256" --target "${{ github.sha }}" --title "Tablet Deck $version" --notes $notes
